@@ -24,11 +24,13 @@
       "package": "org.familyvault.app",
       "allowBackup": false,
       "blockedPermissions": [
-        "android.permission.SYSTEM_ALERT_WINDOW"
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_MEDIA_IMAGES"
       ]
     },
     "plugins": [
       "./plugins/local-notifications-only",
+      "./plugins/bundled-ocr",
       "expo-router",
       [
         "expo-secure-store",

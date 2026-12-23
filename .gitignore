@@ -3,3 +3,9 @@ node_modules/
 data/
 *.log
 .DS_Store
+
+# Built bundles and signing keys
+release/
+*.jks
+*.keystore
+*.aab

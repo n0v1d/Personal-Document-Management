@@ -21,7 +21,7 @@ Your PIN and security answers are never sent anywhere. Face ID and fingerprint c
 
 ## Third parties
 
-The app has no advertising and no analytics of its own. On Android, text is read from photos on your phone using Google ML Kit, which is provided through Google Play services. Google may collect device and performance information about ML Kit's use, as described in [Google's ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure).
+The app has no advertising and no analytics of its own. On Android, text is read from photos on your phone using Google ML Kit, which is built into the app. The photo and its text are not sent to Google, but Google may collect device and performance information about ML Kit's use, as described in [Google's ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure).
 
 If you choose "Open or share" on a file, the app you pick receives an unencrypted copy.
 
