@@ -15,7 +15,7 @@ Your PIN and security answers are never sent anywhere. Face ID and fingerprint c
 
 ## Permissions
 
-- **Camera and photos:** to scan or import the documents you choose.
+- **Camera:** to scan the documents you choose. Photos and files you import are picked by you in your phone's own picker.
 - **Notifications:** to remind you of expiry dates. Reminders are created on your phone.
 - **Internet:** to reach your own server in server mode.
 

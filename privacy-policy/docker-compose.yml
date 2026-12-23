@@ -1,0 +1,7 @@
+services:
+  privacy-policy:
+    build: .
+    image: kagzat-privacy-policy
+    ports:
+      - "${PORT:-8085}:80"
+    restart: unless-stopped
