@@ -7,19 +7,19 @@ import {
 } from 'react-native';
 
 export const colors = {
-  bg: '#F3F4FB', card: '#FFFFFF', text: '#14161F', dim: '#667085', line: '#E4E7EC',
-  primary: '#3447D4', soft: '#E9ECFD', danger: '#C0362C', warn: '#B25E09', ok: '#1E7F4F',
+  bg: '#F3F8FC', card: '#FFFFFF', text: '#0F2033', dim: '#5B6B7F', line: '#E1EAF2',
+  primary: '#0A6CCB', soft: '#E3F0FB', navy: '#163A5F', sky: '#DDE9F3', danger: '#C0362C', warn: '#B25E09', ok: '#1E7F4F',
 };
 
 export const gradients = {
-  brand: ['#3447D4', '#7048E8'],
-  vehicles: ['#0B7285', '#1098AD'],
-  money: ['#087F5B', '#2F9E44'],
-  alerts: ['#D9480F', '#E8590C'],
+  brand: ['#0A6CCB', '#15AABF'],
+  vehicles: ['#0B7285', '#12B8A6'],
+  money: ['#087F5B', '#40C057'],
+  alerts: ['#E8590C', '#F59F00'],
 } as const;
 export type Gradient = keyof typeof gradients;
 
-const shadow = { boxShadow: '0 4px 14px rgba(36, 41, 90, 0.08)' } as const;
+const shadow = { boxShadow: '0 4px 14px rgba(22, 58, 95, 0.08)' } as const;
 
 /** A coloured banner with a few headline numbers. */
 export function Hero({ tone = 'brand', icon, title, value, stats }: {
@@ -49,6 +49,43 @@ export function GradientIcon({ name, tone = 'brand', size = 120 }: { name: strin
     <LinearGradient colors={gradients[tone]} style={{ width: size, height: size, borderRadius: size / 3, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={name} size={size / 2} color="#fff" />
     </LinearGradient>
+  );
+}
+
+/** A centre icon in soft rings with floating labels. Fills the space it is given unless compact. */
+export function Art({ icon, chips = [], color = colors.navy, compact }: {
+  icon: string; chips?: { icon: string; label: string }[]; color?: string; compact?: boolean;
+}) {
+  const size = compact ? 72 : 140;
+  const places = compact
+    ? [{ left: 12, top: 14 }, { right: 12, bottom: 14 }]
+    : [{ left: 16, top: 18 }, { right: 12, top: '42%' }, { left: 28, bottom: 18 }] as const;
+  const ring = (d: number, opacity: number) => (
+    <View style={{ position: 'absolute', width: d, height: d, borderRadius: d / 2, backgroundColor: '#fff', opacity }} />
+  );
+  return (
+    <View style={[s.art, compact ? { height: 170 } : { flex: 1, minHeight: 260 }]}>
+      {ring(compact ? 150 : 290, 0.45)}
+      {ring(compact ? 108 : 205, 0.6)}
+      <View style={{ width: size, height: size, borderRadius: size / 3.2, backgroundColor: color, alignItems: 'center', justifyContent: 'center', ...shadow }}>
+        <Icon name={icon} size={size * 0.55} color="#fff" />
+      </View>
+      {chips.slice(0, places.length).map((chip, i) => (
+        <View key={chip.label} style={[s.floating, places[i]]}>
+          <Icon name={chip.icon} size={compact ? 15 : 18} color={colors.navy} />
+          <Text style={[s.floatingText, compact && { fontSize: 12 }]}>{chip.label}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function Heading({ icon, title, color = colors.primary }: { icon: string; title: string; color?: string }) {
+  return (
+    <View style={s.headingRow}>
+      <View style={[s.headingBadge, { backgroundColor: `${color}1F` }]}><Icon name={icon} size={18} color={color} /></View>
+      <Text style={[s.heading, { marginTop: 0 }]}>{title}</Text>
+    </View>
   );
 }
 
@@ -95,20 +132,24 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, icon 
   );
 }
 
-export function Field({ label, style, ...props }: TextInputProps & { label: string }) {
+export function Field({ label, style, icon, ...props }: TextInputProps & { label: string; icon?: string }) {
   return (
     <View style={s.gap4}>
       <Text style={s.label}>{label}</Text>
-      <TextInput
-        accessibilityLabel={label} placeholderTextColor="#98A2B3" autoCorrect={false}
-        style={[s.input, props.multiline && { minHeight: 80, textAlignVertical: 'top' }, style]} {...props} />
+      <View style={s.inputBox}>
+        {icon && <View style={s.inputIcon}><Icon name={icon} size={20} /></View>}
+        <TextInput
+          accessibilityLabel={label} placeholderTextColor="#98A2B3" autoCorrect={false}
+          style={[s.input, props.multiline && { minHeight: 80, textAlignVertical: 'top' }, style]} {...props} />
+      </View>
     </View>
   );
 }
 
-export function Chip({ label, on, onPress, color = colors.primary }: { label: string; on?: boolean; onPress: () => void; color?: string }) {
+export function Chip({ label, on, onPress, color = colors.primary, icon }: { label: string; on?: boolean; onPress: () => void; color?: string; icon?: string }) {
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} style={[s.chip, on && { backgroundColor: color, borderColor: color }]}>
+      {icon && <Icon name={icon} size={16} color={on ? '#fff' : color} />}
       <Text style={{ color: on ? '#fff' : colors.text, fontSize: 14 }}>{label}</Text>
     </Pressable>
   );
@@ -133,8 +174,10 @@ export function Row({ icon, title, subtitle, onPress, right, tone, color = color
 
 export const Empty = ({ icon, text }: { icon: string; text: string }) => (
   <View style={s.empty}>
-    <Icon name={icon} size={48} color="#98A2B3" />
-    <Text style={[s.dim, { textAlign: 'center' }]}>{text}</Text>
+    <View style={s.emptyRing}>
+      <View style={s.emptyCore}><Icon name={icon} size={40} color="#fff" /></View>
+    </View>
+    <Text style={[s.dim, { textAlign: 'center', fontSize: 14 }]}>{text}</Text>
   </View>
 );
 
@@ -157,10 +200,17 @@ export const s = StyleSheet.create({
   body: { fontSize: 15, color: colors.text, lineHeight: 22 },
   dim: { fontSize: 13, color: colors.dim, lineHeight: 18 },
   label: { fontSize: 13, color: colors.dim, fontWeight: '600' },
-  input: {
-    backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 12,
-    fontSize: 16, color: colors.text,
-  },
+  inputBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: 12 },
+  inputIcon: { paddingLeft: 12 },
+  input: { flex: 1, padding: 12, fontSize: 16, color: colors.text },
+  art: { alignSelf: 'stretch', backgroundColor: colors.sky, borderRadius: 28, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  floating: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: 24, paddingHorizontal: 14, paddingVertical: 10, ...shadow },
+  floatingText: { color: colors.navy, fontSize: 14, fontWeight: '700' },
+  headingRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+  headingBadge: { width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  emptyRing: { width: 112, height: 112, borderRadius: 56, backgroundColor: colors.sky, alignItems: 'center', justifyContent: 'center' },
+  emptyCore: { width: 76, height: 76, borderRadius: 24, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
+  error: { color: colors.danger, fontSize: 14, textAlign: 'center' },
   button: {
     minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8,
     paddingHorizontal: 16, overflow: 'hidden',
@@ -177,7 +227,7 @@ export const s = StyleSheet.create({
   heroStatLabel: { color: 'rgba(255,255,255,0.85)', fontSize: 12 },
   secondary: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },
   buttonText: { fontSize: 16, fontWeight: '600' },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 16, padding: 12, ...shadow },
   rowTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
   badge: { width: 40, height: 40, borderRadius: 10, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },

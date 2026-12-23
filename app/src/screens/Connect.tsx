@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { checkServer, signIn } from '../data/remote';
 import { buildServerUrl, isInsecure } from '../lib/url';
 import { useApp } from '../ui/AppContext';
-import { Button, Field, Screen, s, showError } from '../ui/components';
+import { Art, Button, Field, Screen, s, showError } from '../ui/components';
 
 export function Connect() {
   const app = useApp();
@@ -52,13 +52,14 @@ export function Connect() {
   return (
     <SafeAreaView style={s.flex}>
       <Screen>
+        <Art compact icon="server-network" chips={[{ icon: 'cloud-lock', label: 'Your cloud' }, { icon: 'account-group', label: 'Your family' }]} />
         <Text style={s.title}>Connect to your server</Text>
         {!server ? (
           <>
-            <Field label="Server address" placeholder="192.168.1.10" value={address} onChangeText={setAddress} autoCapitalize="none" keyboardType="url" />
-            <Field label="Port (leave empty for a normal web address)" value={port} onChangeText={setPort} keyboardType="number-pad" />
-            <Button title="Connect" busy={busy} onPress={find} />
-            <Button kind="secondary" title="Use offline instead" onPress={() => app.useOffline().catch(showError)} />
+            <Field icon="web" label="Server address" placeholder="192.168.1.10" value={address} onChangeText={setAddress} autoCapitalize="none" keyboardType="url" />
+            <Field icon="ethernet" label="Port (leave empty for a normal web address)" value={port} onChangeText={setPort} keyboardType="number-pad" />
+            <Button icon="connection" title="Connect" busy={busy} onPress={find} />
+            <Button kind="secondary" icon="cellphone-lock" title="Use offline instead" onPress={() => app.useOffline().catch(showError)} />
           </>
         ) : (
           <>
@@ -66,14 +67,14 @@ export function Connect() {
             {server.needsSetup && (
               <>
                 <Text style={s.body}>This server is new. Create the admin account.</Text>
-                <Field label="Setup code (from the server logs)" {...input('setupToken')} />
-                <Field label="Your name" {...input('name')} autoCapitalize="words" />
+                <Field icon="key-variant" label="Setup code (from the server logs)" {...input('setupToken')} />
+                <Field icon="account" label="Your name" {...input('name')} autoCapitalize="words" />
               </>
             )}
-            <Field label="Username" {...input('username')} />
-            <Field label={server.needsSetup ? 'Password (8 characters or more)' : 'Password'} {...input('password')} secureTextEntry />
-            <Button title={server.needsSetup ? 'Create admin account' : 'Sign in'} busy={busy} onPress={submit} />
-            <Button kind="secondary" title="Different server" onPress={() => setServer(null)} />
+            <Field icon="at" label="Username" {...input('username')} />
+            <Field icon="lock-outline" label={server.needsSetup ? 'Password (8 characters or more)' : 'Password'} {...input('password')} secureTextEntry />
+            <Button icon="login" title={server.needsSetup ? 'Create admin account' : 'Sign in'} busy={busy} onPress={submit} />
+            <Button kind="secondary" icon="swap-horizontal" title="Different server" onPress={() => setServer(null)} />
           </>
         )}
       </Screen>

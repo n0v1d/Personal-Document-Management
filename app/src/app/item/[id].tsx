@@ -5,7 +5,7 @@ import { category } from '../../lib/categories';
 import { describeDays, formatDate, upcoming } from '../../lib/expiry';
 import { useApp } from '../../ui/AppContext';
 import { FdCard } from '../../ui/FdCard';
-import { Button, confirm, expiryTone, Row, Screen, s, showError } from '../../ui/components';
+import { Button, confirm, expiryTone, Heading, Hero, Row, Screen, s, showError } from '../../ui/components';
 
 export default function ItemDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -38,7 +38,7 @@ export default function ItemDetail() {
   return (
     <Screen>
       <Stack.Screen options={{ title: data.fd ? 'Fixed deposit' : isVehicle ? 'Vehicle' : category(data.category).label }} />
-      {data.fd ? <FdCard item={item} expanded /> : <Text style={s.title}>{data.title}</Text>}
+      {data.fd ? <FdCard item={item} expanded /> : <Hero tone={isVehicle ? 'vehicles' : 'brand'} icon={isVehicle ? 'car-side' : category(data.category).icon} title={isVehicle ? 'Vehicle' : category(data.category).label} value={data.title} />}
       {!!number && (
         <Pressable accessibilityRole="button" onPress={() => setReveal(!reveal)} style={s.card}>
           <Text style={s.label}>{data.fd ? 'FD number' : isVehicle ? 'Registration number' : 'Number'}</Text>
@@ -53,7 +53,7 @@ export default function ItemDetail() {
         <Row key={entry.id} icon="calendar-clock" title={entry.label} subtitle={`${formatDate(entry.date)} · ${describeDays(days)}`} tone={expiryTone(days)} />
       ))}
 
-      {!!item.files.length && <Text style={s.heading}>Files</Text>}
+      {!!item.files.length && <Heading icon="paperclip" title="Files" />}
       {item.files.map((f) => (
         <Row
           key={f.id} icon={f.mime.startsWith('image/') ? 'image-outline' : 'file-pdf-box'} title={f.name}
@@ -62,7 +62,7 @@ export default function ItemDetail() {
 
       {isVehicle && (
         <>
-          <Text style={s.heading}>Documents</Text>
+          <Heading icon="folder" title="Documents" />
           {linked.map((d) => (
             <Row key={d.id} icon={d.data.fd ? 'bank-outline' : category(d.data.category).icon} title={d.data.title} onPress={() => router.push(`/item/${d.id}`)} />
           ))}
@@ -76,7 +76,7 @@ export default function ItemDetail() {
       {mode === 'server' && item.canManage && (
         <Button kind="secondary" icon="account-multiple-outline" title="Who can see this" onPress={() => router.push(`/share/${item.id}`)} />
       )}
-      {item.canManage && <Button kind="danger" title="Delete" onPress={remove} />}
+      {item.canManage && <Button kind="danger" icon="delete-outline" title="Delete" onPress={remove} />}
     </Screen>
   );
 }

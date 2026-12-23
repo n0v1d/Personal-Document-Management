@@ -7,7 +7,7 @@ import { COMPOUNDING, cycle, formatInr, isoDay } from '../lib/fd';
 import { pickFiles, type Source } from '../lib/pickFiles';
 import type { Compounding, Fd, ItemData } from '../lib/types';
 import { useApp } from '../ui/AppContext';
-import { Button, Chip, Field, Hero, Icon, Row, Screen, s, showError } from '../ui/components';
+import { Button, Chip, Field, Heading, Hero, Icon, Row, Screen, s, showError } from '../ui/components';
 
 export default function EditFd() {
   const params = useLocalSearchParams<{ id?: string }>();
@@ -100,20 +100,20 @@ export default function EditFd() {
   return (
     <Screen>
       <Stack.Screen options={{ title: params.id ? 'Edit fixed deposit' : 'Add fixed deposit' }} />
-      <Field label="Bank" placeholder="State Bank of India" value={title} onChangeText={setTitle} autoCorrect />
-      <Field label="Amount (₹)" placeholder="100000" value={terms.principal} keyboardType="decimal-pad"
+      <Field icon="bank" label="Bank" placeholder="State Bank of India" value={title} onChangeText={setTitle} autoCorrect />
+      <Field icon="currency-inr" label="Amount (₹)" placeholder="100000" value={terms.principal} keyboardType="decimal-pad"
         onChangeText={(principal) => set({ principal })} />
-      <Field label="Interest rate (% a year)" placeholder="7.1" value={terms.rate} keyboardType="decimal-pad"
+      <Field icon="percent" label="Interest rate (% a year)" placeholder="7.1" value={terms.rate} keyboardType="decimal-pad"
         onChangeText={(rate) => set({ rate })} />
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <View style={s.flex}>
-          <Field label="Months" value={terms.months} keyboardType="number-pad" onChangeText={(months) => set({ months })} />
+          <Field icon="calendar-month" label="Months" value={terms.months} keyboardType="number-pad" onChangeText={(months) => set({ months })} />
         </View>
         <View style={s.flex}>
-          <Field label="Extra days" placeholder="0" value={terms.days} keyboardType="number-pad" onChangeText={(days) => set({ days })} />
+          <Field icon="calendar-today" label="Extra days" placeholder="0" value={terms.days} keyboardType="number-pad" onChangeText={(days) => set({ days })} />
         </View>
       </View>
-      <Field label="Start date (DD/MM/YYYY)" value={terms.start} keyboardType="numbers-and-punctuation"
+      <Field icon="calendar-start" label="Start date (DD/MM/YYYY)" value={terms.start} keyboardType="numbers-and-punctuation"
         onChangeText={(start) => set({ start })} />
       <Text style={s.label}>Interest is added</Text>
       <View style={s.wrap}>
@@ -136,14 +136,14 @@ export default function EditFd() {
       )}
       <Text style={s.dim}>Your bank’s figure can differ slightly because of rounding, day counting and tax (TDS).</Text>
 
-      <Field label="FD number" value={number} onChangeText={setNumber} autoCapitalize="characters" />
-      <Field label="Notes (nominee, branch…)" value={notes} onChangeText={setNotes} multiline autoCorrect />
+      <Field icon="pound" label="FD number" value={number} onChangeText={setNumber} autoCapitalize="characters" />
+      <Field icon="note-text-outline" label="Notes (nominee, branch…)" value={notes} onChangeText={setNotes} multiline autoCorrect />
 
-      <Text style={s.heading}>FD receipt</Text>
+      <Heading icon="receipt" title="FD receipt" color="#087F5B" />
       <View style={s.wrap}>
-        <Chip label="Camera" onPress={() => attach('camera')} />
-        <Chip label="Photos" onPress={() => attach('photos')} />
-        <Chip label="PDF or file" onPress={() => attach('files')} />
+        <Chip icon="camera" label="Camera" onPress={() => attach('camera')} />
+        <Chip icon="image" label="Photos" onPress={() => attach('photos')} />
+        <Chip icon="file-pdf-box" label="PDF or file" onPress={() => attach('files')} />
       </View>
       {existing?.files.map((file) => <Row key={file.id} icon="paperclip" title={file.name} />)}
       {pending.map((file, i) => (
@@ -154,7 +154,7 @@ export default function EditFd() {
           </Pressable>
         } />
       ))}
-      <Button title="Save" busy={busy === 'save'} disabled={busy === 'files'} onPress={save} />
+      <Button icon="content-save" title="Save" busy={busy === 'save'} disabled={busy === 'files'} onPress={save} />
     </Screen>
   );
 }

@@ -3,7 +3,7 @@ import { Text } from 'react-native';
 import { category } from '../../lib/categories';
 import { describeDue, formatDate, upcoming } from '../../lib/expiry';
 import { useApp } from '../../ui/AppContext';
-import { Empty, expiryTone, Hero, Row, Screen, s } from '../../ui/components';
+import { Empty, expiryTone, Heading, Hero, Row, Screen, s } from '../../ui/components';
 
 export default function Reminders() {
   const { items } = useApp();
@@ -17,6 +17,7 @@ export default function Reminders() {
           { label: 'In 30 days', value: all.filter((u) => u.days >= 0 && u.days <= 30).length },
           { label: 'Later', value: all.filter((u) => u.days > 30).length },
         ]} />
+      {!!all.length && <Heading icon="clock-outline" title="Coming up" color="#E8590C" />}
       {!!all.length && <Text style={s.dim}>You are notified 30, 7 and 1 day before, and on the day, at 9 am.</Text>}
       {all.map(({ item, entry, days }) => (
         <Row

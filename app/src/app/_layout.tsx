@@ -46,6 +46,7 @@ function Gate() {
       <Stack.Screen name="view/[fileId]" options={{ title: 'File' }} />
       <Stack.Screen name="share/[id]" options={{ title: 'Who can see this' }} />
       <Stack.Screen name="users" options={{ title: 'Family members' }} />
+      <Stack.Screen name="recovery" options={{ title: 'Security questions' }} />
       <Stack.Screen name="pin" options={{ title: 'Change PIN' }} />
     </Stack>
   );

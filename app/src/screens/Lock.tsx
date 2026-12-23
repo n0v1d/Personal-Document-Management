@@ -5,12 +5,25 @@ import * as vault from '../security/vault';
 import { useApp } from '../ui/AppContext';
 import { Button, confirm, Screen, s, showError } from '../ui/components';
 import { PinPad } from '../ui/PinPad';
+import { Recover } from './Recover';
 
 export function Lock() {
   const app = useApp();
   const [message, setMessage] = useState('');
   const [bio, setBio] = useState(false);
   const [wait, setWait] = useState(0);
+  const [recovering, setRecovering] = useState<string[] | null>(null);
+
+  const erase = () => confirm(
+    'Erase this app?',
+    'Erasing removes everything stored on this phone and cannot be undone. Documents on your server are not affected.',
+    'Erase', () => app.erase().catch(showError));
+
+  async function forgot() {
+    const ids = await vault.recoveryQuestions();
+    if (ids) setRecovering(ids);
+    else erase();
+  }
 
   async function useBiometrics() {
     const key = await vault.unlockWithBiometrics();
@@ -40,6 +53,8 @@ export function Lock() {
     return () => clearTimeout(timer);
   }, [wait]);
 
+  if (recovering) return <Recover questions={recovering} onCancel={() => setRecovering(null)} onErase={erase} />;
+
   return (
     <SafeAreaView style={s.flex}>
       <Screen>
@@ -58,13 +73,7 @@ export function Lock() {
             }
           }}
         />
-        <Button
-          kind="secondary" title="Forgot PIN?"
-          onPress={() => confirm(
-            'Erase this app?',
-            'A forgotten PIN cannot be recovered. Erasing removes everything stored on this phone. Documents on your server are not affected.',
-            'Erase', () => app.erase().catch(showError))}
-        />
+        <Button kind="secondary" icon="lock-question" title="Forgot PIN?" onPress={() => forgot().catch(showError)} />
       </Screen>
     </SafeAreaView>
   );

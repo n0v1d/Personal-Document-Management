@@ -21,11 +21,11 @@ Use it **offline** on one phone, or connect the app to **your own server** and s
 You need [Docker](https://docs.docker.com/get-docker/) with Compose.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/family-vault.git
+git clone https://github.com/n0v1d/Personal-Document-Management.git
 ```
 
 ```bash
-cd family-vault/server
+cd Personal-Document-Management/server
 ```
 
 ```bash
@@ -101,7 +101,7 @@ the data (the default when `VAULT_MASTER_KEY` is empty), a stolen disk exposes e
 
 **Limits.**
 
-- A forgotten PIN cannot be recovered.
+- A forgotten PIN can only be reset with the answers to the 3 security questions chosen at setup. Without both, it cannot be recovered. Answers are easier to guess than a PIN: anyone who has the unlocked phone and knows all three can reset it. Wrong answers count towards the same delay as wrong PINs.
 - The wrong-PIN delay follows the phone's clock, so someone holding your unlocked phone could skip it by changing the time.
 - Offline mode has no backup yet: losing the phone or uninstalling the app loses the documents.
 - "Open or share" gives another app an unencrypted copy. The app's temporary copy is removed at the next lock or launch.

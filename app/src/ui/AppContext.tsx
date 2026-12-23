@@ -7,6 +7,7 @@ import { createLocalBackend, eraseLocalData } from '../data/local';
 import { createRemoteBackend, type RemoteBackend, type Session } from '../data/remote';
 import { fromBase64, toBase64 } from '../lib/base64';
 import { clearReminders, syncReminders } from '../lib/notifications';
+import type { Answer } from '../lib/recovery';
 import type { Item } from '../lib/types';
 import { decrypt, encrypt } from '../security/aes';
 import { lockHeld } from '../security/autolock';
@@ -113,8 +114,9 @@ function useAppState() {
     phase, mode, session, items, loading, loadError, backend, refresh, lock,
     remote: mode === 'server' ? (backend as RemoteBackend | null) : null,
 
-    async setUp(nextMode: Mode, pin: string, useBiometrics: boolean) {
+    async setUp(nextMode: Mode, pin: string, useBiometrics: boolean, answers: Answer[]) {
       const dataKey = await vault.createVault(pin);
+      await vault.setRecovery(dataKey, answers);
       if (useBiometrics) await vault.enableBiometrics(dataKey).catch(() => {});
       await SecureStore.deleteItemAsync('session');
       await saveMode(nextMode);
@@ -156,6 +158,15 @@ function useAppState() {
     async changePin(pin: string) {
       await vault.changePin(pin, key.current!);
       if (await vault.biometricsEnabled()) await vault.enableBiometrics(key.current!);
+    },
+
+    setRecovery: (answers: Answer[]) => vault.setRecovery(key.current!, answers),
+
+    /** For a forgotten PIN: the security answers gave us the data key, so give it a new PIN. */
+    async resetPin(dataKey: Uint8Array, pin: string) {
+      await vault.changePin(pin, dataKey);
+      if (await vault.biometricsEnabled()) await vault.enableBiometrics(dataKey).catch(() => {});
+      await this.unlocked(dataKey);
     },
 
     async erase() {

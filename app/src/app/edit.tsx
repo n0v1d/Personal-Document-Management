@@ -9,7 +9,7 @@ import { formatDate, parseDate } from '../lib/expiry';
 import { pickFiles, type Source } from '../lib/pickFiles';
 import type { ItemData } from '../lib/types';
 import { useApp } from '../ui/AppContext';
-import { Button, Chip, Field, Icon, Row, Screen, s, showError } from '../ui/components';
+import { Button, Chip, Field, Heading, Icon, Row, Screen, s, showError } from '../ui/components';
 
 type DateDraft = { id: string; label: string; text: string };
 
@@ -104,11 +104,11 @@ export default function Edit() {
     <Screen>
       <Stack.Screen options={{ title: `${params.id ? 'Edit' : 'Add'} ${isVehicle ? 'vehicle' : 'document'}` }} />
 
-      <Text style={s.heading}>Scans and files</Text>
+      <Heading icon="paperclip" title="Scans and files" />
       <View style={s.wrap}>
-        <Chip label="Camera" onPress={() => attach('camera')} />
-        <Chip label="Photos" onPress={() => attach('photos')} />
-        <Chip label="PDF or file" onPress={() => attach('files')} />
+        <Chip icon="camera" label="Camera" onPress={() => attach('camera')} />
+        <Chip icon="image" label="Photos" onPress={() => attach('photos')} />
+        <Chip icon="file-pdf-box" label="PDF or file" onPress={() => attach('files')} />
       </View>
       {busy === 'files' && <Text style={s.dim}>Reading the file…</Text>}
       {kept.map((f) => (
@@ -119,13 +119,13 @@ export default function Edit() {
           right={remove(`Remove ${f.name}`, () => setPending((all) => all.filter((x) => x !== f)))} />
       ))}
 
-      <Field label={isVehicle ? 'Vehicle name' : 'Title'} placeholder={isVehicle ? 'Honda City' : 'Dad’s passport'} value={title} onChangeText={setTitle} autoCorrect />
+      <Field icon={isVehicle ? 'car-side' : 'format-title'} label={isVehicle ? 'Vehicle name' : 'Title'} placeholder={isVehicle ? 'Honda City' : 'Dad’s passport'} value={title} onChangeText={setTitle} autoCorrect />
       {!isVehicle && (
         <View style={s.wrap}>
-          {CATEGORIES.map((c) => <Chip key={c.id} label={c.label} on={cat === c.id} onPress={() => setCat(c.id)} />)}
+          {CATEGORIES.map((c) => <Chip key={c.id} icon={c.icon} color={c.color} label={c.label} on={cat === c.id} onPress={() => setCat(c.id)} />)}
         </View>
       )}
-      <Field label={isVehicle ? 'Registration number' : 'Document number'} value={number} onChangeText={setNumber} autoCapitalize="characters" />
+      <Field icon={isVehicle ? 'card-text' : 'pound'} label={isVehicle ? 'Registration number' : 'Document number'} value={number} onChangeText={setNumber} autoCapitalize="characters" />
 
       {!isVehicle && !!vehicles.length && (!existing || existing.canManage) && (
         <>
@@ -137,13 +137,13 @@ export default function Edit() {
         </>
       )}
 
-      <Text style={s.heading}>Expiry and renewal dates</Text>
+      <Heading icon="calendar-clock" title="Expiry and renewal dates" color="#E8590C" />
       {dates.map((d) => (
         <View key={d.id} style={s.card}>
-          <Field label="Reminder for" value={d.label} onChangeText={(label) => setDate(d.id, { label })} />
-          <Field label="Date (DD/MM/YYYY)" placeholder="31/12/2027" value={d.text} keyboardType="numbers-and-punctuation"
+          <Field icon="bell-outline" label="Reminder for" value={d.label} onChangeText={(label) => setDate(d.id, { label })} />
+          <Field icon="calendar" label="Date (DD/MM/YYYY)" placeholder="31/12/2027" value={d.text} keyboardType="numbers-and-punctuation"
             onChangeText={(text) => setDate(d.id, { text })} />
-          <Button kind="danger" title="Remove date" onPress={() => setDates((all) => all.filter((x) => x.id !== d.id))} />
+          <Button kind="danger" icon="delete-outline" title="Remove date" onPress={() => setDates((all) => all.filter((x) => x.id !== d.id))} />
         </View>
       ))}
       <View style={s.wrap}>
@@ -151,8 +151,8 @@ export default function Edit() {
         <Chip label="+ Other date" onPress={() => addDate('')} />
       </View>
 
-      <Field label="Notes" value={notes} onChangeText={setNotes} multiline autoCorrect />
-      <Button title="Save" busy={busy === 'save'} disabled={busy === 'files'} onPress={save} />
+      <Field icon="note-text-outline" label="Notes" value={notes} onChangeText={setNotes} multiline autoCorrect />
+      <Button icon="content-save" title="Save" busy={busy === 'save'} disabled={busy === 'files'} onPress={save} />
     </Screen>
   );
 }

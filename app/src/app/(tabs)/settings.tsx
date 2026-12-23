@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Switch, Text, View } from 'react-native';
 import * as vault from '../../security/vault';
 import { useApp } from '../../ui/AppContext';
-import { Button, confirm, Field, Row, Screen, s, showError } from '../../ui/components';
+import { Button, confirm, Field, Heading, Hero, Row, Screen, s, showError } from '../../ui/components';
 
 export default function Settings() {
   const app = useApp();
@@ -44,14 +44,16 @@ export default function Settings() {
 
   return (
     <Screen>
-      <Text style={s.heading}>Security</Text>
+      <Hero icon="cog" title="Settings" value={app.mode === 'local' ? 'Offline vault' : 'Family server'} />
+      <Heading icon="shield-check" title="Security" />
       <Row
         icon="fingerprint" title="Fingerprint / Face ID" subtitle={canBio ? undefined : 'Not set up on this phone'}
         right={<Switch value={bio} disabled={!canBio} onValueChange={toggleBio} />} />
-      <Row icon="form-textbox-password" title="Change PIN" onPress={() => router.push('/pin')} />
-      <Row icon="lock-outline" title="Lock now" onPress={app.lock} />
+      <Row icon="form-textbox-password" color="#0B7285" title="Change PIN" onPress={() => router.push('/pin')} />
+      <Row icon="lock-question" color="#E8590C" title="Security questions" subtitle="Reset a forgotten PIN" onPress={() => router.push('/recovery')} />
+      <Row icon="lock" color="#163A5F" title="Lock now" onPress={app.lock} />
 
-      <Text style={s.heading}>Storage</Text>
+      <Heading icon="database" title="Storage" color="#087F5B" />
       {app.mode === 'local' ? (
         <>
           <Row icon="cellphone-lock" title="Offline, on this phone only" />
@@ -64,15 +66,15 @@ export default function Settings() {
             <Row icon="account-group-outline" title="Family members" subtitle="Add people and control access" onPress={() => router.push('/users')} />
           )}
           <View style={s.card}>
-            <Field label="Current password" secureTextEntry value={current} onChangeText={setCurrent} autoCapitalize="none" />
-            <Field label="New password" secureTextEntry value={next} onChangeText={setNext} autoCapitalize="none" />
-            <Button kind="secondary" title="Change password" disabled={!current || next.length < 8} onPress={changePassword} />
+            <Field label="Current password" icon="lock-outline" secureTextEntry value={current} onChangeText={setCurrent} autoCapitalize="none" />
+            <Field label="New password" icon="lock-plus-outline" secureTextEntry value={next} onChangeText={setNext} autoCapitalize="none" />
+            <Button kind="secondary" icon="key-change" title="Change password" disabled={!current || next.length < 8} onPress={changePassword} />
           </View>
-          <Button kind="secondary" title="Sign out" onPress={signOut} />
+          <Button kind="secondary" icon="logout" title="Sign out" onPress={signOut} />
         </>
       )}
       <Button
-        kind="danger" title="Erase app data"
+        kind="danger" icon="delete-forever" title="Erase app data"
         onPress={() => confirm(
           'Erase everything on this phone?',
           app.mode === 'local' ? 'All your documents will be permanently deleted.' : 'Documents on your server stay there.',

@@ -8,7 +8,7 @@ import { colors, Icon, s } from './components';
 
 /** Green while there is time, amber in the last 30 days, blue once it has matured and is waiting. */
 const barColors = (matured: boolean, daysLeft: number) =>
-  matured ? (['#1C7ED6', '#4C6EF5'] as const) : daysLeft <= 30 ? (['#F08C00', '#E8590C'] as const) : (['#2F9E44', '#20C997'] as const);
+  matured ? (['#1971C2', '#22B8CF'] as const) : daysLeft <= 30 ? (['#F08C00', '#E8590C'] as const) : (['#2F9E44', '#20C997'] as const);
 
 export function FdCard({ item, expanded = false, onOpen }: { item: Item; expanded?: boolean; onOpen?: () => void }) {
   const fd = item.data.fd!;

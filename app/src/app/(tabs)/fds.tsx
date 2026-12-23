@@ -24,10 +24,10 @@ export default function FixedDeposits() {
           { label: 'At maturity', value: formatInr(sum('maturity')) },
           { label: 'Interest', value: formatInr(sum('interest')) },
         ]} />
-      <Button icon="plus" title="Add fixed deposit" onPress={() => router.push('/fd-edit')} />
+      <Button icon="piggy-bank" title="Add fixed deposit" onPress={() => router.push('/fd-edit')} />
       <View style={s.wrap}>
-        <Chip label={`Active (${active.length})`} on={!showMatured} onPress={() => setShowMatured(false)} />
-        <Chip label={`Matured (${matured.length})`} on={showMatured} onPress={() => setShowMatured(true)} />
+        <Chip icon="trending-up" label={`Active (${active.length})`} on={!showMatured} onPress={() => setShowMatured(false)} />
+        <Chip icon="check-decagram" label={`Matured (${matured.length})`} on={showMatured} onPress={() => setShowMatured(true)} />
       </View>
       {shown.map(({ item }) => <FdCard key={item.id} item={item} onOpen={() => router.push(`/item/${item.id}`)} />)}
       {!shown.length && (

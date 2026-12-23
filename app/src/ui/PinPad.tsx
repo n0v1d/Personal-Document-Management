@@ -62,7 +62,7 @@ const p = StyleSheet.create({
   dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: colors.primary },
   dotOn: { backgroundColor: colors.primary },
   keys: { flexDirection: 'row', flexWrap: 'wrap', width: 280, rowGap: 14, columnGap: 20 },
-  key: { width: 80, height: 72, borderRadius: 36, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(36, 41, 90, 0.10)' },
+  key: { width: 80, height: 72, borderRadius: 36, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(22, 58, 95, 0.10)' },
   spacer: { width: 80, height: 72 },
   digit: { fontSize: 28, color: colors.text },
 });
