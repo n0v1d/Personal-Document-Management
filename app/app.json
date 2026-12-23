@@ -22,7 +22,10 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "org.familyvault.app",
-      "allowBackup": false
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "plugins": [
       "./plugins/local-notifications-only",

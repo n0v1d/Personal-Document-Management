@@ -40,22 +40,27 @@ export async function pickFiles(source: Source): Promise<{ files: NewFile[]; tex
   const picked = await holdLock(() => choose(source));
   const files: NewFile[] = [];
   const texts: string[] = [];
+  const temps = picked.map((p) => p.uri);
 
-  for (const p of picked) {
-    let { uri, name, mime } = p;
-    if (mime.startsWith('image/')) {
-      const context = ImageManipulator.manipulate(uri);
-      if ((p.width ?? 0) > MAX_WIDTH) context.resize({ width: MAX_WIDTH });
-      const saved = await (await context.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.8 });
-      discard(uri);
-      uri = saved.uri;
-      name = `${name.replace(/\.\w+$/, '')}.jpg`;
-      mime = 'image/jpeg';
-      // OCR is a convenience; a failure must not block saving the document.
-      if (isSupported) texts.push(...(await extractTextFromImage(uri).catch(() => [])));
+  try {
+    for (const p of picked) {
+      let { uri, name, mime } = p;
+      if (mime.startsWith('image/')) {
+        const context = ImageManipulator.manipulate(uri);
+        if ((p.width ?? 0) > MAX_WIDTH) context.resize({ width: MAX_WIDTH });
+        const saved = await (await context.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.8 });
+        uri = saved.uri;
+        temps.push(uri);
+        name = `${name.replace(/\.\w+$/, '')}.jpg`;
+        mime = 'image/jpeg';
+        // OCR is a convenience; a failure must not block saving the document.
+        if (isSupported) texts.push(...(await extractTextFromImage(uri).catch(() => [])));
+      }
+      files.push({ name, mime, bytes: await new File(uri).bytes() });
     }
-    files.push({ name, mime, bytes: await new File(uri).bytes() });
-    discard(uri);
+  } finally {
+    // Also on failure, so no plaintext copy of a document is left in the cache.
+    temps.forEach(discard);
   }
   return { files, text: texts.join('\n') };
 }
