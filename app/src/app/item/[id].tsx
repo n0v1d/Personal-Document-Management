@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { category } from '../../lib/categories';
 import { describeDays, formatDate, upcoming } from '../../lib/expiry';
 import { useApp } from '../../ui/AppContext';
+import { FdCard } from '../../ui/FdCard';
 import { Button, confirm, expiryTone, Row, Screen, s, showError } from '../../ui/components';
 
 export default function ItemDetail() {
@@ -36,11 +37,11 @@ export default function ItemDetail() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: isVehicle ? 'Vehicle' : category(data.category).label }} />
-      <Text style={s.title}>{data.title}</Text>
+      <Stack.Screen options={{ title: data.fd ? 'Fixed deposit' : isVehicle ? 'Vehicle' : category(data.category).label }} />
+      {data.fd ? <FdCard item={item} expanded /> : <Text style={s.title}>{data.title}</Text>}
       {!!number && (
         <Pressable accessibilityRole="button" onPress={() => setReveal(!reveal)} style={s.card}>
-          <Text style={s.label}>{isVehicle ? 'Registration number' : 'Number'}</Text>
+          <Text style={s.label}>{data.fd ? 'FD number' : isVehicle ? 'Registration number' : 'Number'}</Text>
           <Text style={[s.heading, { marginTop: 0 }]} selectable={!sensitive || reveal}>{number}</Text>
           {sensitive && <Text style={s.dim}>Tap to {reveal ? 'hide' : 'show'}</Text>}
         </Pressable>
@@ -48,7 +49,7 @@ export default function ItemDetail() {
       {!!data.notes && <View style={s.card}><Text style={s.body}>{data.notes}</Text></View>}
       {vehicle && <Row icon="car-outline" title={vehicle.data.title} onPress={() => router.push(`/item/${vehicle.id}`)} />}
 
-      {upcoming([item]).map(({ entry, days }) => (
+      {upcoming([item]).filter((u) => u.entry.id !== 'fd').map(({ entry, days }) => (
         <Row key={entry.id} icon="calendar-clock" title={entry.label} subtitle={`${formatDate(entry.date)} · ${describeDays(days)}`} tone={expiryTone(days)} />
       ))}
 
@@ -63,7 +64,7 @@ export default function ItemDetail() {
         <>
           <Text style={s.heading}>Documents</Text>
           {linked.map((d) => (
-            <Row key={d.id} icon={category(d.data.category).icon} title={d.data.title} onPress={() => router.push(`/item/${d.id}`)} />
+            <Row key={d.id} icon={d.data.fd ? 'bank-outline' : category(d.data.category).icon} title={d.data.title} onPress={() => router.push(`/item/${d.id}`)} />
           ))}
           {item.canEdit && (
             <Button kind="secondary" icon="plus" title="Add vehicle document" onPress={() => router.push(`/edit?vehicleId=${item.id}`)} />
@@ -71,7 +72,7 @@ export default function ItemDetail() {
         </>
       )}
 
-      {item.canEdit && <Button icon="pencil-outline" title="Edit" onPress={() => router.push(`/edit?id=${item.id}`)} />}
+      {item.canEdit && <Button icon="pencil-outline" title="Edit" onPress={() => router.push(data.fd ? `/fd-edit?id=${item.id}` : `/edit?id=${item.id}`)} />}
       {mode === 'server' && item.canManage && (
         <Button kind="secondary" icon="account-multiple-outline" title="Who can see this" onPress={() => router.push(`/share/${item.id}`)} />
       )}

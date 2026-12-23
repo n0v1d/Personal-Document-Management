@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as vault from '../security/vault';
 import { useApp } from '../ui/AppContext';
@@ -18,10 +19,19 @@ export function Lock() {
 
   useEffect(() => {
     vault.lockoutSeconds().then(setWait);
+    // The app locks as it goes to the background, so wait until it is in front before asking for a face or finger.
+    let sub: { remove(): void } | undefined;
     vault.biometricsEnabled().then((on) => {
       setBio(on);
-      if (on) useBiometrics();
+      if (!on) return;
+      if (AppState.currentState === 'active') return void useBiometrics();
+      sub = AppState.addEventListener('change', (state) => {
+        if (state !== 'active') return;
+        sub?.remove();
+        useBiometrics();
+      });
     });
+    return () => sub?.remove();
   }, []);
 
   useEffect(() => {

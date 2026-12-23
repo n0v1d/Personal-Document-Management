@@ -9,6 +9,7 @@ Use it **offline** on one phone, or connect the app to **your own server** and s
 
 - 6-digit PIN, plus fingerprint or Face ID
 - Documents encrypted with AES-256-GCM, on the phone and on the server
+- Fixed deposits with estimated maturity amount, progress bars and auto-renewal
 - Vehicles with insurance, pollution (PUC), registration, road tax, service and other dates
 - Reminders 30, 7 and 1 day before expiry, and on the day
 - Search by title, number, notes and the text inside scanned images
@@ -92,8 +93,7 @@ npx expo run:android --variant release
 ## Security: what is and is not protected
 
 **On the phone.** A random key encrypts the index and every file. That key is wrapped using your PIN and stored in the
-iOS Keychain / Android Keystore. Five wrong PINs start a growing delay. The app locks after 30 seconds in the
-background. Screenshots are blocked in release builds where the OS allows it.
+iOS Keychain / Android Keystore. Five wrong PINs start a growing delay. The app locks as soon as you leave it. Screenshots are blocked in release builds where the OS allows it.
 
 **On the server.** Files and document details are encrypted at rest. The server holds the key, so this is **not**
 end-to-end encryption: whoever controls the server can read the documents. If the key file sits in the same volume as

@@ -42,6 +42,7 @@ function Gate() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
       <Stack.Screen name="item/[id]" options={{ title: '' }} />
       <Stack.Screen name="edit" options={{ title: 'Edit' }} />
+      <Stack.Screen name="fd-edit" options={{ title: 'Fixed deposit' }} />
       <Stack.Screen name="view/[fileId]" options={{ title: 'File' }} />
       <Stack.Screen name="share/[id]" options={{ title: 'Who can see this' }} />
       <Stack.Screen name="users" options={{ title: 'Family members' }} />

@@ -1,7 +1,7 @@
 import { Directory, Paths } from 'expo-file-system';
 import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import type { Backend } from '../data/backend';
 import { createLocalBackend, eraseLocalData } from '../data/local';
 import { createRemoteBackend, type RemoteBackend, type Session } from '../data/remote';
@@ -16,7 +16,8 @@ import { errorText } from './components';
 export type Mode = 'local' | 'server';
 type Phase = 'loading' | 'onboarding' | 'locked' | 'connect' | 'ready';
 
-const LOCK_AFTER_MS = 30_000;
+/** How long an Android camera or file picker may stay in front before the vault locks anyway. */
+const PICKER_GRACE_MS = 2 * 60_000;
 
 /** Decrypted copies only ever exist here, and are wiped on lock and on launch. */
 export const tempDir = () => new Directory(Paths.cache, 'open');
@@ -39,7 +40,8 @@ function useAppState() {
     key.current = null;
     setSession(null);
     setItems([]);
-    wipeTemp();
+    // Another app may still be reading a file that is being shared; launch and the next lock catch it.
+    if (!lockHeld()) wipeTemp();
     setPhase('locked');
   }, []);
 
@@ -54,10 +56,15 @@ function useAppState() {
   useEffect(() => {
     let leftAt = 0;
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'background' && !lockHeld()) leftAt = Date.now();
+      const unlocked = phaseRef.current === 'ready' || phaseRef.current === 'connect';
+      if (state === 'background' && unlocked) {
+        // On Android the camera and file pickers are separate apps, so they also send us to the background.
+        // iOS shows them inside the app: there, going to the background always means the user left.
+        if (Platform.OS === 'android' && lockHeld()) leftAt = Date.now();
+        else lock();
+      }
       if (state === 'active') {
-        const unlocked = phaseRef.current === 'ready' || phaseRef.current === 'connect';
-        if (leftAt && Date.now() - leftAt > LOCK_AFTER_MS && unlocked) lock();
+        if (leftAt && unlocked && Date.now() - leftAt > PICKER_GRACE_MS) lock();
         leftAt = 0;
       }
     });

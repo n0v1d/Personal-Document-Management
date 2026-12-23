@@ -7,7 +7,7 @@ export function search(items: Item[], query: string): Item[] {
   if (!words.length) return items;
   return items.filter(({ data, files }) => {
     const text = [
-      data.title, category(data.category).label, data.number, data.number?.replace(/[\s-]/g, ''),
+      data.title, data.fd ? 'Fixed deposit FD' : category(data.category).label, data.number, data.number?.replace(/[\s-]/g, ''),
       data.notes, data.ocrText, ...data.dates.map((d) => d.label), ...files.map((f) => f.name),
     ].join(' ').toLowerCase();
     return words.every((w) => text.includes(w));

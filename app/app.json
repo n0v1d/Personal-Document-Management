@@ -27,6 +27,7 @@
       "allowBackup": false
     },
     "plugins": [
+      "./plugins/local-notifications-only",
       "expo-router",
       [
         "expo-secure-store",

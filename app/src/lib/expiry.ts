@@ -1,4 +1,5 @@
-import type { Item } from './types.ts';
+import { cycle, isoDay } from './fd.ts';
+import type { DateEntry, Item } from './types.ts';
 
 export const REMIND_DAYS_BEFORE = [30, 7, 1, 0];
 
@@ -31,9 +32,22 @@ export function describeDays(days: number): string {
   return `in ${days} day${days === 1 ? '' : 's'}`;
 }
 
+/** A deposit matures rather than expires. */
+export function describeDue(entry: DateEntry, days: number): string {
+  if (entry.id !== 'fd' || days > 0) return describeDays(days);
+  return days === 0 ? 'today' : `${-days} day${days === -1 ? '' : 's'} ago`;
+}
+
+/** An FD's maturity date is worked out, not typed in, and moves forward when it renews itself. */
+function fdDates({ data }: Item, now: Date): DateEntry[] {
+  if (!data.fd) return [];
+  const { end } = cycle(data.fd, isoDay(now));
+  return [{ id: 'fd', label: data.fd.autoRenew ? 'FD renews' : end <= isoDay(now) ? 'FD matured' : 'FD matures', date: end }];
+}
+
 export function upcoming(items: Item[], now = new Date()) {
   return items
-    .flatMap((item) => item.data.dates.map((entry) => ({ item, entry, days: daysUntil(entry.date, now) })))
+    .flatMap((item) => [...item.data.dates, ...fdDates(item, now)].map((entry) => ({ item, entry, days: daysUntil(entry.date, now) })))
     .sort((a, b) => a.days - b.days);
 }
 
@@ -44,7 +58,7 @@ export function reminderPlan(items: Item[], now = new Date(), limit = 60) {
       REMIND_DAYS_BEFORE.map((before) => {
         const at = toDate(entry.date, 9);
         at.setDate(at.getDate() - before);
-        return { at, title: item.data.title, body: `${entry.label} ${describeDays(before)} (${formatDate(entry.date)})` };
+        return { at, title: item.data.title, body: `${entry.label} ${describeDue(entry, before)} (${formatDate(entry.date)})` };
       }),
     )
     .filter((r) => r.at.getTime() > now.getTime())

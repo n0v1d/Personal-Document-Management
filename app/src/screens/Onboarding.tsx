@@ -3,19 +3,19 @@ import { Linking, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { biometricsAvailable } from '../security/vault';
 import { useApp, type Mode } from '../ui/AppContext';
-import { Button, Icon, Row, Screen, s, showError } from '../ui/components';
+import { Button, GradientIcon, Row, Screen, s, showError } from '../ui/components';
 import { PinPad } from '../ui/PinPad';
 
 export const REPO_URL = 'https://github.com/YOUR_USERNAME/family-vault';
 
 const SLIDES = [
-  { icon: 'folder-lock-outline', title: 'Your family’s papers, in one vault',
+  { icon: 'folder-lock-outline', tone: 'brand' as const, title: 'Your family’s papers, in one vault',
     text: 'Aadhaar, PAN, passports, property papers, insurance, bills, warranties and certificates. Scan them once and search them any time.' },
-  { icon: 'bell-ring-outline', title: 'Never miss a renewal',
-    text: 'Add each vehicle with its insurance, pollution certificate and registration dates. You get reminders 30, 7 and 1 day before.' },
-  { icon: 'shield-lock-outline', title: 'Locked and encrypted',
+  { icon: 'bell-ring-outline', tone: 'alerts' as const, title: 'Never miss a renewal',
+    text: 'Add vehicles with their insurance and pollution dates, and fixed deposits with their maturity. You get reminders 30, 7 and 1 day before.' },
+  { icon: 'shield-lock-outline', tone: 'money' as const, title: 'Locked and encrypted',
     text: 'A 6-digit PIN, plus fingerprint or Face ID. Documents on this phone are encrypted, so a file manager cannot read them.' },
-  { icon: 'server-outline', title: 'Host it yourself (optional)',
+  { icon: 'server-outline', tone: 'vehicles' as const, title: 'Host it yourself (optional)',
     text: 'To share with family, run the server on your own computer:\n\n1. Install Docker.\n2. Download the project from GitHub.\n3. In the server folder run:  docker compose up -d\n4. Read the setup code:  docker compose logs vault\n5. Enter your server address, port and code here.' },
 ];
 
@@ -38,7 +38,7 @@ export function Onboarding() {
     content = (
       <Screen>
         <View style={{ alignItems: 'center', gap: 16, paddingVertical: 32 }}>
-          <Icon name={slide.icon} size={88} />
+          <GradientIcon name={slide.icon} tone={slide.tone} />
           <Text style={[s.title, { textAlign: 'center' }]}>{slide.title}</Text>
           <Text style={s.body}>{slide.text}</Text>
           <Text style={s.dim}>{step + 1} of {SLIDES.length}</Text>
@@ -85,7 +85,7 @@ export function Onboarding() {
     content = (
       <Screen>
         <View style={{ alignItems: 'center', gap: 16, paddingVertical: 48 }}>
-          <Icon name="fingerprint" size={88} />
+          <GradientIcon name="fingerprint" />
           <Text style={s.title}>Unlock with biometrics?</Text>
           <Text style={[s.body, { textAlign: 'center' }]}>
             Use your fingerprint or face instead of typing the PIN. Anyone enrolled on this phone will be able to open the vault.

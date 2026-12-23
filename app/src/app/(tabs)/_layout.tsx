@@ -4,6 +4,7 @@ import { colors, Icon } from '../../ui/components';
 const TABS = [
   { name: 'index', title: 'Documents', icon: 'folder-outline' },
   { name: 'vehicles', title: 'Vehicles', icon: 'car-outline' },
+  { name: 'fds', title: 'FDs', icon: 'bank-outline' },
   { name: 'reminders', title: 'Reminders', icon: 'bell-outline' },
   { name: 'settings', title: 'Settings', icon: 'cog-outline' },
 ];
