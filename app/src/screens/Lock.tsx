@@ -59,7 +59,7 @@ export function Lock() {
     <SafeAreaView style={s.flex}>
       <Screen>
         <PinPad
-          title="Family Vault"
+          title="Kagzat"
           message={wait ? `Too many wrong PINs. Try again in ${wait}s.` : message || 'Enter your PIN'}
           onBiometric={bio ? useBiometrics : undefined}
           onComplete={async (pin) => {

@@ -5,7 +5,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 JAVA_HOME=${JAVA_HOME:-/opt/homebrew/opt/openjdk@17}
-KEYSTORE=${KEYSTORE:-$HOME/familyvault-upload.jks}
+KEYSTORE=${KEYSTORE:-$HOME/kagzat-upload.jks}
 IN=release/app-release.aab
 OUT=release/app-release-signed.aab
 

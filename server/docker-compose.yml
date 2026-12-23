@@ -1,7 +1,7 @@
 services:
   vault:
     build: .
-    image: family-vault-server
+    image: kagzat-server
     restart: unless-stopped
     ports:
       - "${VAULT_PORT:-8080}:8080"

@@ -1,8 +1,8 @@
-# Privacy policy for Family Vault
+# Privacy policy for Kagzat
 
 Last updated: 23 December 2026
 
-Family Vault stores your family's documents either on your phone or on a server that you run yourself. The developer of the app runs no server for it and receives none of your data.
+Kagzat stores your family's documents either on your phone or on a server that you run yourself. The developer of the app runs no server for it and receives none of your data.
 
 ## What the app stores
 

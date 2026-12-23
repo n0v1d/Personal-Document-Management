@@ -1,4 +1,4 @@
-# Family Vault
+# Kagzat: Family Document Vault
 
 A digital document vault for the whole family: Aadhaar, PAN, passports, property papers, insurance, vehicle
 documents, electricity bills, warranties and certificates.

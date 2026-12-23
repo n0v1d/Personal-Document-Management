@@ -17,8 +17,8 @@ const OPTS: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStore.W
 const BIO: SecureStore.SecureStoreOptions = {
   ...OPTS,
   requireAuthentication: true,
-  authenticationPrompt: 'Unlock Family Vault',
-  keychainService: 'familyvault.biometric',
+  authenticationPrompt: 'Unlock Kagzat',
+  keychainService: 'kagzat.biometric',
 };
 
 const get = (k: string) => SecureStore.getItemAsync(k, OPTS);

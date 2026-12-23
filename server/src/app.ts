@@ -176,7 +176,7 @@ export function createApp(config: Config) {
       method === m && resource === r && !!id === needsId && sub === s;
     if (root !== 'api') throw new HttpError(404, 'Not found');
 
-    if (is('GET', 'health')) return { app: 'family-vault', version: 1, needsSetup: !hasUsers() };
+    if (is('GET', 'health')) return { app: 'kagzat', version: 1, needsSetup: !hasUsers() };
 
     if (is('POST', 'setup')) {
       const ip = `setup:${req.socket.remoteAddress}`;

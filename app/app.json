@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "Family Vault",
-    "slug": "family-vault",
+    "name": "Kagzat",
+    "slug": "kagzat",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "org.familyvault.app",
+      "bundleIdentifier": "org.kagzat.app",
       "infoPlist": {
         "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": true
@@ -21,7 +21,7 @@
         "foregroundImage": "./assets/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "org.familyvault.app",
+      "package": "org.kagzat.app",
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
@@ -35,21 +35,21 @@
       [
         "expo-secure-store",
         {
-          "faceIDPermission": "Family Vault uses Face ID to unlock your documents.",
+          "faceIDPermission": "Kagzat uses Face ID to unlock your documents.",
           "configureAndroidBackup": true
         }
       ],
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Family Vault uses Face ID to unlock your documents."
+          "faceIDPermission": "Kagzat uses Face ID to unlock your documents."
         }
       ],
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Family Vault uses the camera to scan documents.",
-          "photosPermission": "Family Vault imports the document photos you choose.",
+          "cameraPermission": "Kagzat uses the camera to scan documents.",
+          "photosPermission": "Kagzat imports the document photos you choose.",
           "microphonePermission": false
         }
       ],
@@ -65,6 +65,6 @@
       "expo-notifications",
       "react-native-quick-crypto"
     ],
-    "scheme": "familyvault"
+    "scheme": "kagzat"
   }
 }

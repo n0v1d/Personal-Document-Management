@@ -50,7 +50,7 @@ export function Onboarding() {
       <ScrollView contentContainerStyle={o.page} bounces={false}>
         <View style={o.header}>
           <GradientIcon name="shield-home" size={40} />
-          <Text style={o.brand}>Family Vault</Text>
+          <Text style={o.brand}>Kagzat</Text>
           {!last && (
             <Pressable accessibilityRole="button" accessibilityLabel="Skip tour" hitSlop={12} onPress={() => setStep(SLIDES.length)} style={o.link}>
               <Text style={o.linkText}>Skip tour</Text>
@@ -80,7 +80,7 @@ export function Onboarding() {
         <Art compact icon="shield-home" chips={[{ icon: 'cellphone-lock', label: 'On phone' }, { icon: 'cloud-lock', label: 'On server' }]} />
         <Text style={s.title}>How do you want to use it?</Text>
         <Row icon="cellphone-lock" title="Only on this phone" subtitle="Offline. Nothing leaves your device." onPress={() => setMode('local')} />
-        <Row icon="server-network" color="#087F5B" title="Connect to my own server" subtitle="Share with family. You need a running Family Vault server." onPress={() => setMode('server')} />
+        <Row icon="server-network" color="#087F5B" title="Connect to my own server" subtitle="Share with family. You need a running Kagzat server." onPress={() => setMode('server')} />
         <Button kind="secondary" icon="arrow-left" title="Back to tour" onPress={() => setStep(0)} />
       </Screen>
     );

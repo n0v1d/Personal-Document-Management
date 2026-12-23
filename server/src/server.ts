@@ -6,7 +6,7 @@ const port = Number(process.env.PORT || 8080);
 const { server, needsSetup } = createApp(config);
 
 server.listen(port, '0.0.0.0', () => {
-  console.log(`Family Vault server listening on port ${port}`);
+  console.log(`Kagzat server listening on port ${port}`);
   if (needsSetup()) console.log(`\n  First-time setup code: ${config.setupToken}\n  Enter it in the app to create the admin account.\n`);
 });
 

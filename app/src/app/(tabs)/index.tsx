@@ -28,7 +28,7 @@ export default function Documents() {
   return (
     <Screen>
       <Hero
-        icon="folder-lock-outline" title="Your family vault"
+        icon="folder-lock-outline" title="Your family documents"
         stats={[
           { label: 'Documents', value: documents.length },
           { label: 'Vehicles', value: items.filter((i) => i.kind === 'vehicle').length },
