@@ -1,0 +1,61 @@
+import * as DocumentPicker from 'expo-document-picker';
+import { File } from 'expo-file-system';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import * as ImagePicker from 'expo-image-picker';
+import { extractTextFromImage, isSupported } from 'expo-text-extractor';
+import type { NewFile } from '../data/backend';
+import { holdLock } from '../security/autolock';
+
+export type Source = 'camera' | 'photos' | 'files';
+type Picked = { uri: string; name: string; mime: string; width?: number };
+
+const MAX_WIDTH = 2200;
+
+async function choose(source: Source): Promise<Picked[]> {
+  if (source === 'files') {
+    const result = await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'image/*'], multiple: true });
+    return (result.assets ?? []).map((a) => ({ uri: a.uri, name: a.name, mime: a.mimeType ?? 'application/octet-stream' }));
+  }
+  if (source === 'camera' && !(await ImagePicker.requestCameraPermissionsAsync()).granted) {
+    throw new Error('Allow camera access in your phone settings to scan documents.');
+  }
+  const result = source === 'camera'
+    ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'] })
+    : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true });
+  return (result.assets ?? []).map((a, i) => ({
+    uri: a.uri, name: a.fileName ?? `Scan ${Date.now()}-${i + 1}.jpg`, mime: 'image/jpeg', width: a.width,
+  }));
+}
+
+function discard(uri: string) {
+  try {
+    new File(uri).delete();
+  } catch {
+    // Already gone, or not a file this app owns.
+  }
+}
+
+/** Reads picked files into memory, runs on-device OCR on images, and removes the plaintext temp copies. */
+export async function pickFiles(source: Source): Promise<{ files: NewFile[]; text: string }> {
+  const picked = await holdLock(() => choose(source));
+  const files: NewFile[] = [];
+  const texts: string[] = [];
+
+  for (const p of picked) {
+    let { uri, name, mime } = p;
+    if (mime.startsWith('image/')) {
+      const context = ImageManipulator.manipulate(uri);
+      if ((p.width ?? 0) > MAX_WIDTH) context.resize({ width: MAX_WIDTH });
+      const saved = await (await context.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.8 });
+      discard(uri);
+      uri = saved.uri;
+      name = `${name.replace(/\.\w+$/, '')}.jpg`;
+      mime = 'image/jpeg';
+      // OCR is a convenience; a failure must not block saving the document.
+      if (isSupported) texts.push(...(await extractTextFromImage(uri).catch(() => [])));
+    }
+    files.push({ name, mime, bytes: await new File(uri).bytes() });
+    discard(uri);
+  }
+  return { files, text: texts.join('\n') };
+}

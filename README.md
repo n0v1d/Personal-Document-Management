@@ -1,0 +1,125 @@
+# Family Vault
+
+A digital document vault for the whole family: Aadhaar, PAN, passports, property papers, insurance, vehicle
+documents, electricity bills, warranties and certificates.
+
+Use it **offline** on one phone, or connect the app to **your own server** and share with your family.
+
+## Features
+
+- 6-digit PIN, plus fingerprint or Face ID
+- Documents encrypted with AES-256-GCM, on the phone and on the server
+- Vehicles with insurance, pollution (PUC), registration, road tax, service and other dates
+- Reminders 30, 7 and 1 day before expiry, and on the day
+- Search by title, number, notes and the text inside scanned images
+- On-device OCR that suggests the category and number (images only, not PDFs)
+- Admin account, family member accounts, and per-document or per-vehicle view/edit access
+
+## Host your own server
+
+You need [Docker](https://docs.docker.com/get-docker/) with Compose.
+
+```bash
+git clone https://github.com/YOUR_USERNAME/family-vault.git
+```
+
+```bash
+cd family-vault/server
+```
+
+```bash
+cp .env.example .env
+```
+
+Put a key in `VAULT_MASTER_KEY` in `.env` (generate one with `openssl rand -hex 32`) and keep a copy somewhere safe.
+Then start it and read the one-time setup code:
+
+```bash
+docker compose up -d
+```
+
+```bash
+docker compose logs vault
+```
+
+In the app choose **Connect to my own server**, enter the machine's address and port `8080`, then the setup code to
+create the admin account. Add family members under **Settings → Family members**.
+
+### Reaching it from outside your home
+
+The server speaks plain HTTP. **Do not forward port 8080 to the internet.** Either use a private network such as
+[Tailscale](https://tailscale.com/) or WireGuard, or put an HTTPS reverse proxy (Caddy, nginx, Traefik) in front.
+
+### Backups
+
+Back up both the `vault-data` volume **and** the master key. Either one alone is useless. Stop the server first so the
+database is copied consistently:
+
+```bash
+docker compose stop && docker compose cp vault:/data ./backup && docker compose start
+```
+
+## Build the app
+
+Requires Node 24+. The app uses native modules, so Expo Go is not enough.
+
+```bash
+cd app && npm install
+```
+
+iPhone (needs macOS with Xcode):
+
+```bash
+npx expo run:ios
+```
+
+Android (needs Android Studio):
+
+```bash
+npx expo run:android --variant release
+```
+
+## Who can see what
+
+| Who | Access |
+| --- | --- |
+| Owner of a document or vehicle | View, edit, delete, share |
+| Admin | Everything, including other people's documents |
+| Member it was shared with | View, or view and edit |
+| Anyone who can see a vehicle | The documents attached to that vehicle |
+| Everyone else | Nothing |
+
+## Security: what is and is not protected
+
+**On the phone.** A random key encrypts the index and every file. That key is wrapped using your PIN and stored in the
+iOS Keychain / Android Keystore. Five wrong PINs start a growing delay. The app locks after 30 seconds in the
+background. Screenshots are blocked in release builds where the OS allows it.
+
+**On the server.** Files and document details are encrypted at rest. The server holds the key, so this is **not**
+end-to-end encryption: whoever controls the server can read the documents. If the key file sits in the same volume as
+the data (the default when `VAULT_MASTER_KEY` is empty), a stolen disk exposes everything.
+
+**Limits.**
+
+- A forgotten PIN cannot be recovered.
+- The wrong-PIN delay follows the phone's clock, so someone holding your unlocked phone could skip it by changing the time.
+- Offline mode has no backup yet: losing the phone or uninstalling the app loses the documents.
+- "Open or share" gives another app an unencrypted copy. The app's temporary copy is removed at the next lock or launch.
+- The camera and file pickers create short-lived temporary files, which the app deletes after importing.
+- Server mode needs a connection; nothing is cached for offline viewing.
+- The app has not had an independent security audit.
+
+## Development
+
+```bash
+cd server && npm test
+```
+
+```bash
+cd app && npm test && npm run typecheck
+```
+
+## Licence
+
+MIT
+# Personal-Document-Management
