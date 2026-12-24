@@ -9,3 +9,6 @@ release/
 *.jks
 *.keystore
 *.aab
+
+# Native module build output
+app/modules/*/android/build/
