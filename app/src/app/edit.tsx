@@ -10,6 +10,7 @@ import { pickFiles, type Source } from '../lib/pickFiles';
 import type { ItemData } from '../lib/types';
 import { useApp } from '../ui/AppContext';
 import { Button, Chip, Field, Heading, Icon, Row, Screen, s, showError } from '../ui/components';
+import { DateField } from '../ui/DateField';
 
 type DateDraft = { id: string; label: string; text: string };
 
@@ -60,7 +61,7 @@ export default function Edit() {
     if (!title.trim()) return Alert.alert(isVehicle ? 'Give the vehicle a name' : 'Give the document a title');
     const parsed = dates.filter((d) => d.text.trim()).map((d) => ({ id: d.id, label: d.label.trim() || 'Expires', date: parseDate(d.text) }));
     const bad = parsed.find((d) => !d.date);
-    if (bad) return Alert.alert('Check the date', `${bad.label} must be a real date written as DD/MM/YYYY.`);
+    if (bad) return Alert.alert('Check the date', `${bad.label} needs a valid date.`);
 
     const data: ItemData = {
       title: title.trim(), category: cat, number: number.trim(), notes: notes.trim(), ocrText,
@@ -141,8 +142,7 @@ export default function Edit() {
       {dates.map((d) => (
         <View key={d.id} style={s.card}>
           <Field icon="bell-outline" label="Reminder for" value={d.label} onChangeText={(label) => setDate(d.id, { label })} />
-          <Field icon="calendar" label="Date (DD/MM/YYYY)" placeholder="31/12/2027" value={d.text} keyboardType="numbers-and-punctuation"
-            onChangeText={(text) => setDate(d.id, { text })} />
+          <DateField label="Date" value={d.text} onChange={(text) => setDate(d.id, { text })} />
           <Button kind="danger" icon="delete-outline" title="Remove date" onPress={() => setDates((all) => all.filter((x) => x.id !== d.id))} />
         </View>
       ))}

@@ -8,6 +8,7 @@ import { pickFiles, type Source } from '../lib/pickFiles';
 import type { Compounding, Fd, ItemData } from '../lib/types';
 import { useApp } from '../ui/AppContext';
 import { Button, Chip, Field, Heading, Hero, Icon, Row, Screen, s, showError } from '../ui/components';
+import { DateField } from '../ui/DateField';
 
 export default function EditFd() {
   const params = useLocalSearchParams<{ id?: string }>();
@@ -46,7 +47,7 @@ export default function EditFd() {
     if (!Number.isInteger(months) || !Number.isInteger(days) || months < 0 || days < 0 || months + days === 0 || months > 600 || days > 3650) {
       return 'Enter how long the deposit runs, in whole months and days.';
     }
-    if (!start) return 'Enter the start date as DD/MM/YYYY.';
+    if (!start) return 'Choose the start date.';
     return { principal, rate, start, months, days, compounding: terms.compounding, autoRenew: terms.autoRenew };
   }
 
@@ -113,8 +114,7 @@ export default function EditFd() {
           <Field icon="calendar-today" label="Extra days" placeholder="0" value={terms.days} keyboardType="number-pad" onChangeText={(days) => set({ days })} />
         </View>
       </View>
-      <Field icon="calendar-start" label="Start date (DD/MM/YYYY)" value={terms.start} keyboardType="numbers-and-punctuation"
-        onChangeText={(start) => set({ start })} />
+      <DateField icon="calendar-start" label="Start date" value={terms.start} onChange={(start) => set({ start })} />
       <Text style={s.label}>Interest is added</Text>
       <View style={s.wrap}>
         {COMPOUNDING.map((c) => (
