@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Switch, Text, View } from 'react-native';
+import { reminderNames, setReminderNames, syncReminders } from '../../lib/notifications';
 import * as vault from '../../security/vault';
 import { useApp } from '../../ui/AppContext';
 import { Button, confirm, Field, Heading, Hero, Row, Screen, s, showError } from '../../ui/components';
@@ -11,10 +12,13 @@ export default function Settings() {
   const [canBio, setCanBio] = useState(false);
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
+  const [names, setNames] = useState(false);
+  const [password, setPassword] = useState('');
 
   useEffect(() => {
     setCanBio(vault.biometricsAvailable());
     vault.biometricsEnabled().then(setBio);
+    reminderNames().then(setNames);
   }, []);
 
   async function toggleBio(on: boolean) {
@@ -37,6 +41,25 @@ export default function Settings() {
     }
   }
 
+  async function toggleNames(on: boolean) {
+    setNames(on);
+    await setReminderNames(on);
+    syncReminders(app.items);
+  }
+
+  const deleteAccount = () => confirm(
+    'Delete your account?',
+    'Your account and every document you own on the server are permanently deleted.',
+    'Delete',
+    async () => {
+      try {
+        await app.remote!.deleteAccount(password);
+        await app.signedOut();
+      } catch (err) {
+        showError(err);
+      }
+    });
+
   async function signOut() {
     await app.remote?.logout().catch(() => {});
     await app.signedOut();
@@ -52,12 +75,16 @@ export default function Settings() {
       <Row icon="form-textbox-password" color="#0B7285" title="Change PIN" onPress={() => router.push('/pin')} />
       <Row icon="lock-question" color="#E8590C" title="Security questions" subtitle="Reset a forgotten PIN" onPress={() => router.push('/recovery')} />
       <Row icon="lock" color="#163A5F" title="Lock now" onPress={app.lock} />
+      <Row
+        icon="bell-outline" color="#E8590C" title="Names in reminders" subtitle="Anyone can read them on your locked phone"
+        right={<Switch value={names} onValueChange={(on) => toggleNames(on).catch(showError)} />} />
 
       <Heading icon="database" title="Storage" color="#087F5B" />
       {app.mode === 'local' ? (
         <>
           <Row icon="cellphone-lock" title="Offline, on this phone only" />
-          <Text style={s.dim}>There is no backup. If you lose this phone or uninstall the app, these documents are gone.</Text>
+          <Row icon="backup-restore" color="#087F5B" title="Backup and restore" subtitle="Save an encrypted copy of everything" onPress={() => router.push('/backup')} />
+          <Text style={s.dim}>Nothing is backed up automatically. Without a backup, losing this phone or uninstalling the app loses your documents.</Text>
         </>
       ) : (
         <>
@@ -71,6 +98,10 @@ export default function Settings() {
             <Button kind="secondary" icon="key-change" title="Change password" disabled={!current || next.length < 8} onPress={changePassword} />
           </View>
           <Button kind="secondary" icon="logout" title="Sign out" onPress={signOut} />
+          <View style={s.card}>
+            <Field label="Password, to delete your account" icon="lock-outline" secureTextEntry value={password} onChangeText={setPassword} autoCapitalize="none" />
+            <Button kind="danger" icon="account-remove-outline" title="Delete my account" disabled={!password} onPress={deleteAccount} />
+          </View>
         </>
       )}
       <Button

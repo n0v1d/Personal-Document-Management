@@ -54,3 +54,10 @@ test('server addresses', () => {
   assert.equal(isInsecure('http://192.168.1.10:8080'), false);
   assert.equal(isInsecure('http://vault.example.com'), true);
 });
+
+test('reminders hide names unless asked', () => {
+  const car = { data: { title: 'Secret car', dates: [{ id: 'd', label: 'Insurance', date: '2027-06-01' }] } } as never;
+  const now = new Date(2026, 11, 24);
+  assert.equal(reminderPlan([car], now)[0].title, 'Kagzat reminder');
+  assert.equal(reminderPlan([car], now, 60, true)[0].title, 'Secret car');
+});

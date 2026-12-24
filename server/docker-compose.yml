@@ -10,6 +10,7 @@ services:
       VAULT_MASTER_KEY: ${VAULT_MASTER_KEY:-}
       SETUP_TOKEN: ${SETUP_TOKEN:-}
       MAX_FILE_MB: ${MAX_FILE_MB:-30}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
     volumes:
       - vault-data:/data
 

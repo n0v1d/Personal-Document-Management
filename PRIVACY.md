@@ -1,6 +1,6 @@
 # Privacy policy for Kagzat
 
-Last updated: 23 December 2026
+Last updated: 24 December 2026
 
 Kagzat stores your family's documents either on your phone or on a server that you run yourself. The developer of the app runs no server for it and receives none of your data.
 
@@ -27,7 +27,9 @@ If you choose "Open or share" on a file, the app you pick receives an unencrypte
 
 ## Deleting your data
 
-"Erase app data" in Settings, or uninstalling the app, removes what is stored on your phone. Data on your own server is deleted in the app or by whoever runs the server.
+"Erase app data" in Settings, or uninstalling the app, removes what is stored on your phone. On your own server, "Delete my account" in Settings removes your account and the documents you own.
+
+A backup you create is an encrypted file that you keep wherever you choose; delete it there.
 
 ## Contact
 

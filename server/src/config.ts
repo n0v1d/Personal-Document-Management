@@ -7,6 +7,7 @@ export interface Config {
   masterKey: Buffer;
   setupToken: string;
   maxFileBytes: number;
+  trustProxy: boolean;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -26,5 +27,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     masterKey: Buffer.from(hex, 'hex'),
     setupToken: env.SETUP_TOKEN?.trim() || randomBytes(6).toString('hex'),
     maxFileBytes: Number(env.MAX_FILE_MB || 30) * 1024 * 1024,
+    trustProxy: env.TRUST_PROXY === 'true',
   };
 }

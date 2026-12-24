@@ -151,6 +151,12 @@ export function createApp(config: Config) {
     failures.set(key, { count, until: Date.now() + LOCKOUT_MS });
   }
 
+  /** Behind a reverse proxy every request comes from the proxy, which appends the real address. */
+  function clientAddress(req: IncomingMessage) {
+    const forwarded = config.trustProxy ? String(req.headers['x-forwarded-for'] ?? '').split(',').pop()!.trim() : '';
+    return forwarded || req.socket.remoteAddress;
+  }
+
   function startSession(user: User) {
     const token = newToken();
     db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(Date.now());
@@ -179,7 +185,7 @@ export function createApp(config: Config) {
     if (is('GET', 'health')) return { app: 'kagzat', version: 1, needsSetup: !hasUsers() };
 
     if (is('POST', 'setup')) {
-      const ip = `setup:${req.socket.remoteAddress}`;
+      const ip = `setup:${clientAddress(req)}`;
       checkLock(ip);
       const body = await readJson(req);
       if (hasUsers()) throw new HttpError(409, 'Server is already set up');
@@ -200,7 +206,7 @@ export function createApp(config: Config) {
     if (is('POST', 'login')) {
       const body = await readJson(req);
       const username = str(body.username, 'username', 1, 40).toLowerCase();
-      const key = `login:${username}:${req.socket.remoteAddress}`;
+      const key = `login:${username}:${clientAddress(req)}`;
       checkLock(key);
       const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username) as User | undefined;
       const ok = typeof body.password === 'string' && !!user && (await verifyPassword(body.password, user.password));
@@ -227,6 +233,25 @@ export function createApp(config: Config) {
       return {};
     }
     if (is('GET', 'me')) return publicUser(me);
+    if (is('DELETE', 'me')) {
+      const body = await readJson(req);
+      const key = `delete:${me.id}`;
+      checkLock(key);
+      if (typeof body.password !== 'string' || !(await verifyPassword(body.password, me.password))) {
+        recordFailure(key);
+        throw new HttpError(403, 'Password is wrong');
+      }
+      const others = db.prepare('SELECT * FROM users WHERE id != ?').all(me.id) as unknown as User[];
+      // Someone must remain able to manage the family's accounts.
+      if (me.role === 'admin' && others.length && !others.some((u) => u.role === 'admin' && !u.disabled)) {
+        throw new HttpError(400, 'Make another family member an admin first');
+      }
+      const owned = db.prepare('SELECT id FROM items WHERE owner_id = ?').all(me.id) as unknown as { id: string }[];
+      for (const item of owned) await removeItem(item.id);
+      db.prepare('DELETE FROM shares WHERE user_id = ?').run(me.id);
+      db.prepare('DELETE FROM users WHERE id = ?').run(me.id);
+      return {};
+    }
     if (is('POST', 'password')) {
       const body = await readJson(req);
       if (typeof body.current !== 'string' || !(await verifyPassword(body.current, me.password))) {

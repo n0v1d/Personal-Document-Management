@@ -48,6 +48,7 @@ function Gate() {
       <Stack.Screen name="users" options={{ title: 'Family members' }} />
       <Stack.Screen name="recovery" options={{ title: 'Security questions' }} />
       <Stack.Screen name="pin" options={{ title: 'Change PIN' }} />
+      <Stack.Screen name="backup" options={{ title: 'Backup and restore' }} />
     </Stack>
   );
 }

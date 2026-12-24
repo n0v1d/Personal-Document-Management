@@ -1,9 +1,11 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { File } from 'expo-file-system';
+import { File, Paths } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { extractTextFromImage, isSupported } from 'expo-text-extractor';
+import { renderPdf } from '../../modules/pdf-pages';
 import type { NewFile } from '../data/backend';
+import { fromBase64 } from './base64';
 import { holdLock } from '../security/autolock';
 
 export type Source = 'camera' | 'photos' | 'files';
@@ -35,7 +37,25 @@ function discard(uri: string) {
   }
 }
 
-/** Reads picked files into memory, runs on-device OCR on images, and removes the plaintext temp copies. */
+/** Pages of a PDF that are searched for text. */
+const OCR_PAGES = 3;
+
+async function readPdf(bytes: Uint8Array): Promise<string[]> {
+  const found: string[] = [];
+  const { pages } = await renderPdf(bytes, OCR_PAGES, 1600);
+  for (const [i, page] of pages.entries()) {
+    const temp = new File(Paths.cache, `ocr-${Date.now()}-${i}.jpg`);
+    try {
+      await temp.write(fromBase64(page));
+      found.push(...(await extractTextFromImage(temp.uri)));
+    } finally {
+      discard(temp.uri);
+    }
+  }
+  return found;
+}
+
+/** Reads picked files into memory, runs on-device OCR on images and PDFs, and removes the plaintext temp copies. */
 export async function pickFiles(source: Source): Promise<{ files: NewFile[]; text: string }> {
   const picked = await holdLock(() => choose(source));
   const files: NewFile[] = [];
@@ -56,7 +76,9 @@ export async function pickFiles(source: Source): Promise<{ files: NewFile[]; tex
         // OCR is a convenience; a failure must not block saving the document.
         if (isSupported) texts.push(...(await extractTextFromImage(uri).catch(() => [])));
       }
-      files.push({ name, mime, bytes: await new File(uri).bytes() });
+      const bytes = await new File(uri).bytes();
+      if (mime === 'application/pdf' && isSupported) texts.push(...(await readPdf(bytes).catch(() => [])));
+      files.push({ name, mime, bytes });
     }
   } finally {
     // Also on failure, so no plaintext copy of a document is left in the cache.

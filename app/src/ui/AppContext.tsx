@@ -6,6 +6,7 @@ import type { Backend } from '../data/backend';
 import { createLocalBackend, eraseLocalData } from '../data/local';
 import { createRemoteBackend, type RemoteBackend, type Session } from '../data/remote';
 import { fromBase64, toBase64 } from '../lib/base64';
+import { drafts } from '../lib/drafts';
 import { clearReminders, syncReminders } from '../lib/notifications';
 import type { Answer } from '../lib/recovery';
 import type { Item } from '../lib/types';
@@ -75,6 +76,7 @@ function useAppState() {
   const signedOut = useCallback(async () => {
     await SecureStore.deleteItemAsync('session');
     await clearReminders();
+    drafts.clear();
     setSession(null);
     setItems([]);
     setPhase('connect');
@@ -171,6 +173,7 @@ function useAppState() {
 
     async erase() {
       await clearReminders();
+      drafts.clear();
       wipeTemp();
       eraseLocalData();
       await vault.destroyVaultKeys();

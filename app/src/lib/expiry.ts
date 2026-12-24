@@ -52,13 +52,14 @@ export function upcoming(items: Item[], now = new Date()) {
 }
 
 /** The notifications to schedule, soonest first. iOS keeps at most 64 pending. */
-export function reminderPlan(items: Item[], now = new Date(), limit = 60) {
+/** Names are off by default because reminders can be read on a locked phone. */
+export function reminderPlan(items: Item[], now = new Date(), limit = 60, showNames = false) {
   return upcoming(items, now)
     .flatMap(({ item, entry }) =>
       REMIND_DAYS_BEFORE.map((before) => {
         const at = toDate(entry.date, 9);
         at.setDate(at.getDate() - before);
-        return { at, title: item.data.title, body: `${entry.label} ${describeDue(entry, before)} (${formatDate(entry.date)})` };
+        return { at, title: showNames ? item.data.title : 'Kagzat reminder', body: `${entry.label} ${describeDue(entry, before)} (${formatDate(entry.date)})` };
       }),
     )
     .filter((r) => r.at.getTime() > now.getTime())

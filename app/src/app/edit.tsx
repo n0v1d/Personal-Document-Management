@@ -1,5 +1,5 @@
 import { randomUUID } from 'expo-crypto';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import type { NewFile } from '../data/backend';
@@ -11,6 +11,7 @@ import type { ItemData } from '../lib/types';
 import { useApp } from '../ui/AppContext';
 import { Button, Chip, Field, Heading, Icon, Row, Screen, s, showError } from '../ui/components';
 import { DateField } from '../ui/DateField';
+import { useDraft } from '../ui/useDraft';
 
 type DateDraft = { id: string; label: string; text: string };
 
@@ -22,16 +23,27 @@ export default function Edit() {
   const isVehicle = (existing?.kind ?? params.kind) === 'vehicle';
   const vehicles = items.filter((i) => i.kind === 'vehicle' && i.canEdit);
 
-  const [title, setTitle] = useState(existing?.data.title ?? '');
-  const [cat, setCat] = useState(existing?.data.category ?? (params.vehicleId || isVehicle ? 'vehicle' : 'other'));
-  const [number, setNumber] = useState(existing?.data.number ?? '');
-  const [notes, setNotes] = useState(existing?.data.notes ?? '');
-  const [vehicleId, setVehicleId] = useState(existing?.data.vehicleId ?? params.vehicleId);
-  const [ocrText, setOcrText] = useState(existing?.data.ocrText ?? '');
-  const [dates, setDates] = useState<DateDraft[]>(
-    () => existing?.data.dates.map((d) => ({ id: d.id, label: d.label, text: formatDate(d.date) })) ?? []);
-  const [pending, setPending] = useState<NewFile[]>([]);
-  const [removed, setRemoved] = useState<string[]>([]);
+  const form = useDraft(`edit:${params.id ?? `new:${params.kind ?? ''}:${params.vehicleId ?? ''}`}`, () => ({
+    title: existing?.data.title ?? '',
+    cat: existing?.data.category ?? (params.vehicleId || isVehicle ? 'vehicle' : 'other'),
+    number: existing?.data.number ?? '',
+    notes: existing?.data.notes ?? '',
+    vehicleId: existing?.data.vehicleId ?? params.vehicleId,
+    ocrText: existing?.data.ocrText ?? '',
+    dates: (existing?.data.dates.map((d) => ({ id: d.id, label: d.label, text: formatDate(d.date) })) ?? []) as DateDraft[],
+    pending: [] as NewFile[],
+    removed: [] as string[],
+  }));
+  const { title, cat, number, notes, vehicleId, ocrText, dates, pending, removed } = form.value;
+  const setTitle = form.setter('title');
+  const setCat = form.setter('cat');
+  const setNumber = form.setter('number');
+  const setNotes = form.setter('notes');
+  const setVehicleId = form.setter('vehicleId');
+  const setOcrText = form.setter('ocrText');
+  const setDates = form.setter('dates');
+  const setPending = form.setter('pending');
+  const setRemoved = form.setter('removed');
   const [busy, setBusy] = useState('');
 
   const suggestions = (isVehicle ? VEHICLE_DATES : [...category(cat).dates]).filter((l) => !dates.some((d) => d.label === l));
@@ -59,7 +71,9 @@ export default function Edit() {
 
   async function save() {
     if (!title.trim()) return Alert.alert(isVehicle ? 'Give the vehicle a name' : 'Give the document a title');
-    const parsed = dates.filter((d) => d.text.trim()).map((d) => ({ id: d.id, label: d.label.trim() || 'Expires', date: parseDate(d.text) }));
+    const empty = dates.find((d) => !d.text.trim());
+    if (empty) return Alert.alert('Date missing', `Choose a date for ${empty.label.trim() || 'the reminder'}, or remove it.`);
+    const parsed = dates.map((d) => ({ id: d.id, label: d.label.trim() || 'Expires', date: parseDate(d.text) }));
     const bad = parsed.find((d) => !d.date);
     if (bad) return Alert.alert('Check the date', `${bad.label} needs a valid date.`);
 
@@ -85,7 +99,7 @@ export default function Edit() {
         setPending((all) => all.filter((f) => f !== file));
       }
       await refresh();
-      router.back();
+      form.close();
     } catch (err) {
       await refresh();
       showError(err);

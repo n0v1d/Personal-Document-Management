@@ -13,7 +13,9 @@ Use it **offline** on one phone, or connect the app to **your own server** and s
 - Vehicles with insurance, pollution (PUC), registration, road tax, service and other dates
 - Reminders 30, 7 and 1 day before expiry, and on the day
 - Search by title, number, notes and the text inside scanned images
-- On-device OCR that suggests the category and number (images only, not PDFs)
+- On-device OCR that suggests the category and number, for images and the first pages of PDFs
+- PDFs open inside the app
+- Encrypted, password-protected backup and restore for offline mode
 - Admin account, family member accounts, and per-document or per-vehicle view/edit access
 
 ## Host your own server
@@ -50,6 +52,7 @@ create the admin account. Add family members under **Settings → Family members
 
 The server speaks plain HTTP. **Do not forward port 8080 to the internet.** Either use a private network such as
 [Tailscale](https://tailscale.com/) or WireGuard, or put an HTTPS reverse proxy (Caddy, nginx, Traefik) in front.
+Behind a proxy, set `TRUST_PROXY=true` in `.env` so one person's wrong passwords do not lock others out.
 
 ### Backups
 
@@ -103,7 +106,8 @@ the data (the default when `VAULT_MASTER_KEY` is empty), a stolen disk exposes e
 
 - A forgotten PIN can only be reset with the answers to the 3 security questions chosen at setup. Without both, it cannot be recovered. Answers are easier to guess than a PIN: anyone who has the unlocked phone and knows all three can reset it. Wrong answers count towards the same delay as wrong PINs.
 - The wrong-PIN delay follows the phone's clock, so someone holding your unlocked phone could skip it by changing the time.
-- Offline mode has no backup yet: losing the phone or uninstalling the app loses the documents.
+- Offline mode is not backed up automatically. Create a backup under **Settings → Backup and restore**; a forgotten backup password cannot be recovered.
+- Password-protected PDFs cannot be shown or searched in the app.
 - "Open or share" gives another app an unencrypted copy. The app's temporary copy is removed at the next lock or launch.
 - The camera and file pickers create short-lived temporary files, which the app deletes after importing.
 - Server mode needs a connection; nothing is cached for offline viewing.
@@ -122,4 +126,3 @@ cd app && npm test && npm run typecheck
 ## Licence
 
 MIT
-# Personal-Document-Management

@@ -109,3 +109,19 @@ test('repeated wrong passwords are locked out', async () => {
   for (let i = 0; i < 5; i++) await call('POST', '/login', undefined, { username: 'kid', password: 'nope' });
   assert.equal((await call('POST', '/login', undefined, { username: 'kid', password: 'password123' })).status, 429);
 });
+
+test('people can delete their own account, and their documents go with it', async () => {
+  const made = await call('POST', '/users', admin, { username: 'gran', name: 'Gran', password: 'password123' });
+  assert.equal(made.status, 200);
+  const gran = (await call('POST', '/login', undefined, { username: 'gran', password: 'password123' })).body.token;
+  const item = await call('POST', '/items', gran, { kind: 'document', data: { title: 'Pension', category: 'other', dates: [] } });
+  assert.equal(item.status, 200);
+  assert.equal((await call('DELETE', '/me', gran, { password: 'wrong-password' })).status, 403);
+  assert.equal((await call('DELETE', '/me', gran, { password: 'password123' })).status, 200);
+  assert.equal((await call('GET', '/items', gran)).status, 401);
+  assert.ok(!(await call('GET', '/items', admin)).body.some((i: any) => i.id === item.body.id));
+});
+
+test('the only admin cannot delete their account while others remain', async () => {
+  assert.equal((await call('DELETE', '/me', admin, { password: 'password123' })).status, 400);
+});

@@ -26,7 +26,7 @@ const set = (k: string, v: string) => SecureStore.setItemAsync(k, v, OPTS);
 const del = (k: string) => SecureStore.deleteItemAsync(k, OPTS);
 
 /** Native scrypt: a JavaScript implementation takes minutes on a phone at this cost. */
-const deriveKey = (pin: string, salt: Uint8Array) =>
+export const deriveKey = (pin: string, salt: Uint8Array) =>
   new Promise<Uint8Array>((resolve, reject) =>
     scrypt(pin, salt as Uint8Array<ArrayBuffer>, 32, { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (err, key) =>
       err ? reject(err) : resolve(new Uint8Array(key!)),

@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, Switch, Text, View } from 'react-native';
 import type { NewFile } from '../data/backend';
@@ -9,6 +9,7 @@ import type { Compounding, Fd, ItemData } from '../lib/types';
 import { useApp } from '../ui/AppContext';
 import { Button, Chip, Field, Heading, Hero, Icon, Row, Screen, s, showError } from '../ui/components';
 import { DateField } from '../ui/DateField';
+import { useDraft } from '../ui/useDraft';
 
 export default function EditFd() {
   const params = useLocalSearchParams<{ id?: string }>();
@@ -28,11 +29,21 @@ export default function EditFd() {
     autoRenew: stored?.autoRenew ?? false,
   };
 
-  const [title, setTitle] = useState(existing?.data.title ?? '');
-  const [number, setNumber] = useState(existing?.data.number ?? '');
-  const [notes, setNotes] = useState(existing?.data.notes ?? '');
-  const [terms, setTerms] = useState(initial);
-  const [pending, setPending] = useState<NewFile[]>([]);
+  const form = useDraft(`fd:${params.id ?? 'new'}`, () => ({
+    title: existing?.data.title ?? '',
+    number: existing?.data.number ?? '',
+    notes: existing?.data.notes ?? '',
+    terms: initial,
+    pending: [] as NewFile[],
+    removed: [] as string[],
+  }));
+  const { title, number, notes, terms, pending, removed } = form.value;
+  const setTitle = form.setter('title');
+  const setNumber = form.setter('number');
+  const setNotes = form.setter('notes');
+  const setTerms = form.setter('terms');
+  const setPending = form.setter('pending');
+  const setRemoved = form.setter('removed');
   const [busy, setBusy] = useState('');
   const set = (patch: Partial<typeof initial>) => setTerms((t) => ({ ...t, ...patch }));
 
@@ -84,12 +95,16 @@ export default function EditFd() {
         id = (await backend!.create('document', data)).id;
         setSavedId(id);
       }
+      for (const fileId of removed) {
+        await backend!.removeFile(fileId);
+        setRemoved((all) => all.filter((f) => f !== fileId));
+      }
       for (const file of pending) {
         await backend!.addFile(id, file);
         setPending((all) => all.filter((f) => f !== file));
       }
       await refresh();
-      router.back();
+      form.close();
     } catch (err) {
       await refresh();
       showError(err);
@@ -145,7 +160,14 @@ export default function EditFd() {
         <Chip icon="image" label="Photos" onPress={() => attach('photos')} />
         <Chip icon="file-pdf-box" label="PDF or file" onPress={() => attach('files')} />
       </View>
-      {existing?.files.map((file) => <Row key={file.id} icon="paperclip" title={file.name} />)}
+      {existing?.files.filter((file) => !removed.includes(file.id)).map((file) => (
+        <Row key={file.id} icon="paperclip" title={file.name} right={
+          <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${file.name}`} hitSlop={12}
+            onPress={() => setRemoved((all) => [...all, file.id])}>
+            <Icon name="close" />
+          </Pressable>
+        } />
+      ))}
       {pending.map((file, i) => (
         <Row key={i} icon="paperclip" title={file.name} subtitle="Not saved yet" right={
           <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${file.name}`} hitSlop={12}
