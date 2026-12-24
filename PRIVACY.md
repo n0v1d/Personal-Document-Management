@@ -9,7 +9,7 @@ Kagzat stores your family's documents either on your phone or on a server that y
 The documents, photos, vehicle details, fixed deposit details and reminders you add, and the text read from your photos so you can search them.
 
 - **Offline mode:** everything is encrypted and stored in the app's private storage on your phone. It is not backed up.
-- **Server mode:** your data is sent to the server address you enter and stored there. Whoever runs that server controls it. Use HTTPS: over plain HTTP, others on the network can read what is sent.
+- **Server mode:** your data is sent to the server address you enter and stored there. Whoever runs that server controls it. The app only connects over HTTPS, so what is sent is encrypted on the way.
 
 Your PIN and security answers are never sent anywhere. Face ID and fingerprint checks are done by your phone; the app never sees your biometric data.
 
@@ -21,7 +21,7 @@ Your PIN and security answers are never sent anywhere. Face ID and fingerprint c
 
 ## Third parties
 
-The app has no advertising and no analytics of its own. On Android, text is read from photos on your phone using Google ML Kit, which is built into the app. The photo and its text are not sent to Google, but Google may collect device and performance information about ML Kit's use, as described in [Google's ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure).
+The app has no advertising, analytics or tracking. Text is read from photos on your phone, using Apple Vision on iPhone and the open-source Tesseract engine on Android. Neither the photos nor their text are sent anywhere for this.
 
 If you choose "Open or share" on a file, the app you pick receives an unencrypted copy.
 

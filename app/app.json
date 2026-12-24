@@ -9,12 +9,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "org.kagzat.app",
-      "infoPlist": {
-        "NSAppTransportSecurity": {
-          "NSAllowsArbitraryLoads": true
-        }
-      },
-      "buildNumber": "2"
+      "buildNumber": "3"
     },
     "android": {
       "adaptiveIcon": {
@@ -28,11 +23,10 @@
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_MEDIA_IMAGES"
       ],
-      "versionCode": 2
+      "versionCode": 3
     },
     "plugins": [
       "./plugins/local-notifications-only",
-      "./plugins/bundled-ocr",
       "expo-router",
       [
         "expo-secure-store",
@@ -60,7 +54,7 @@
         "expo-build-properties",
         {
           "android": {
-            "usesCleartextTraffic": true
+            "usesCleartextTraffic": false
           }
         }
       ],

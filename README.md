@@ -13,7 +13,8 @@ Use it **offline** on one phone, or connect the app to **your own server** and s
 - Vehicles with insurance, pollution (PUC), registration, road tax, service and other dates
 - Reminders 30, 7 and 1 day before expiry, and on the day
 - Search by title, number, notes and the text inside scanned images
-- On-device OCR that suggests the category and number, for images and the first pages of PDFs
+- On-device OCR (Apple Vision on iPhone, Tesseract on Android) that suggests the category and number, for images and the first pages of PDFs
+- No analytics, no tracking, and server connections over HTTPS only
 - PDFs open inside the app
 - Encrypted, password-protected backup and restore for offline mode
 - Admin account, family member accounts, and per-document or per-vehicle view/edit access
@@ -45,14 +46,32 @@ docker compose up -d
 docker compose logs vault
 ```
 
-In the app choose **Connect to my own server**, enter the machine's address and port `8080`, then the setup code to
-create the admin account. Add family members under **Settings → Family members**.
+### HTTPS is required
 
-### Reaching it from outside your home
+The app only connects over HTTPS, with a certificate your phone already trusts. Self-signed certificates do not work.
+The server itself speaks plain HTTP, so **do not forward port 8080 to the internet**. Pick one:
 
-The server speaks plain HTTP. **Do not forward port 8080 to the internet.** Either use a private network such as
-[Tailscale](https://tailscale.com/) or WireGuard, or put an HTTPS reverse proxy (Caddy, nginx, Traefik) in front.
-Behind a proxy, set `TRUST_PROXY=true` in `.env` so one person's wrong passwords do not lock others out.
+**Tailscale** (nothing opened to the internet). Install [Tailscale](https://tailscale.com/) on the server and your phones,
+turn on HTTPS certificates in its admin console, then run:
+
+```bash
+tailscale serve --bg 8080
+```
+
+It prints an address like `https://machine.your-tailnet.ts.net`.
+
+**Your own domain.** Point the domain at your server, open ports 80 and 443, set `DOMAIN` and `TRUST_PROXY=true` in
+`.env`, then start with the bundled Caddy proxy:
+
+```bash
+docker compose --profile https up -d
+```
+
+Any other HTTPS reverse proxy (nginx, Traefik) works too. Set `TRUST_PROXY=true` behind it so one person's wrong
+passwords do not lock others out.
+
+In the app choose **Connect to my own server**, enter the HTTPS address (leave the port empty unless yours uses one),
+then the setup code to create the admin account. Add family members under **Settings → Family members**.
 
 ### Backups
 
@@ -122,6 +141,11 @@ cd server && npm test
 ```bash
 cd app && npm test && npm run typecheck
 ```
+
+## Third-party components
+
+Android text reading uses [Tesseract4Android](https://github.com/adaptech-cz/Tesseract4Android) and the English and Hindi
+models from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast), both under the Apache 2.0 licence.
 
 ## Licence
 

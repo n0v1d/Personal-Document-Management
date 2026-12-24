@@ -17,6 +17,8 @@ export class ApiError extends Error {
 }
 
 async function request(url: string, path: string, method: string, token?: string, body?: unknown) {
+  // Also covers a sign-in saved by an older version, which could use plain HTTP.
+  if (!url.startsWith('https://')) throw new ApiError(0, 'This server address is not HTTPS. Sign out and connect again.');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 60_000);
   try {

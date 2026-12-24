@@ -4,7 +4,7 @@ import { categorize, verhoeffValid } from '../src/lib/categorize.ts';
 import { daysUntil, parseDate, reminderPlan } from '../src/lib/expiry.ts';
 import { search } from '../src/lib/search.ts';
 import type { Item } from '../src/lib/types.ts';
-import { buildServerUrl, isInsecure } from '../src/lib/url.ts';
+import { buildServerUrl } from '../src/lib/url.ts';
 
 const item = (title: string, date?: string): Item => ({
   id: title, kind: 'document', ownerId: 'local', updatedAt: 0, files: [], shares: [], canEdit: true, canManage: true,
@@ -46,13 +46,13 @@ test('search needs every word and ignores number spacing', () => {
   assert.equal(search(items, 'boat').length, 0);
 });
 
-test('server addresses', () => {
-  assert.equal(buildServerUrl('192.168.1.10', '8080'), 'http://192.168.1.10:8080');
+test('server addresses are HTTPS only', () => {
+  assert.equal(buildServerUrl('vault.example.com', ''), 'https://vault.example.com');
+  assert.equal(buildServerUrl('192.168.1.10', '8443'), 'https://192.168.1.10:8443');
   assert.equal(buildServerUrl('https://vault.example.com/', ''), 'https://vault.example.com');
+  assert.equal(buildServerUrl('http://192.168.1.10', '8080'), null);
   assert.equal(buildServerUrl('not a url', ''), null);
   assert.equal(buildServerUrl('host', '99999'), null);
-  assert.equal(isInsecure('http://192.168.1.10:8080'), false);
-  assert.equal(isInsecure('http://vault.example.com'), true);
 });
 
 test('reminders hide names unless asked', () => {

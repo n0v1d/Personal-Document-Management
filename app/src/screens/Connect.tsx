@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { Alert, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { checkServer, signIn } from '../data/remote';
-import { buildServerUrl, isInsecure } from '../lib/url';
+import { buildServerUrl } from '../lib/url';
 import { useApp } from '../ui/AppContext';
 import { Art, Button, Field, Screen, s, showError } from '../ui/components';
 
 export function Connect() {
   const app = useApp();
   const [address, setAddress] = useState('');
-  const [port, setPort] = useState('8080');
+  const [port, setPort] = useState('');
   const [server, setServer] = useState<{ url: string; needsSetup: boolean } | null>(null);
   const [form, setForm] = useState({ setupToken: '', name: '', username: '', password: '' });
   const [busy, setBusy] = useState(false);
@@ -35,13 +35,8 @@ export function Connect() {
 
   function find() {
     const url = buildServerUrl(address, port);
-    if (!url) return Alert.alert('Check the address', 'Enter something like 192.168.1.10 or https://vault.example.com, and a port.');
-    if (!isInsecure(url)) return probe(url);
-    Alert.alert(
-      'Not encrypted',
-      'This is a public address without HTTPS. Your password and documents could be read on the way.',
-      [{ text: 'Cancel', style: 'cancel' }, { text: 'Connect anyway', style: 'destructive', onPress: () => probe(url) }],
-    );
+    if (!url) return Alert.alert('Check the address', 'Kagzat only connects over HTTPS. Enter something like vault.example.com, and a port if your server uses one.');
+    return probe(url);
   }
 
   const submit = () => run(async () => {
@@ -56,7 +51,7 @@ export function Connect() {
         <Text style={s.title}>Connect to your server</Text>
         {!server ? (
           <>
-            <Field icon="web" label="Server address" placeholder="192.168.1.10" value={address} onChangeText={setAddress} autoCapitalize="none" keyboardType="url" />
+            <Field icon="web" label="Server address" placeholder="vault.example.com" value={address} onChangeText={setAddress} autoCapitalize="none" keyboardType="url" />
             <Field icon="ethernet" label="Port (leave empty for a normal web address)" value={port} onChangeText={setPort} keyboardType="number-pad" />
             <Button icon="connection" title="Connect" busy={busy} onPress={find} />
             <Button kind="secondary" icon="cellphone-lock" title="Use offline instead" onPress={() => app.useOffline().catch(showError)} />

@@ -31,7 +31,7 @@
   <p>The documents, photos, vehicle details, fixed deposit details, expiry dates and reminders you add, and the text read from your photos so you can search them. These can include sensitive information such as identity numbers.</p>
   <ul>
     <li><strong>Offline mode:</strong> everything is encrypted and kept in the app's private storage on your phone. It is not backed up.</li>
-    <li><strong>Server mode:</strong> your data, account name, username and password are sent to the server address you enter. Documents are stored there and whoever runs that server controls them. Use HTTPS: over plain HTTP, others on the network can read what is sent.</li>
+    <li><strong>Server mode:</strong> your data, account name, username and password are sent to the server address you enter. Documents are stored there and whoever runs that server controls them. The app only connects over HTTPS, so what is sent is encrypted on the way.</li>
   </ul>
   <p>Your PIN and security answers never leave your phone. Face ID and fingerprint checks are done by your phone; the app never sees your biometric data.</p>
 </section>
@@ -45,7 +45,7 @@
 </section>
 <section>
   <h2>Third parties</h2>
-  <p>The app has no advertising and no analytics of its own, and does not sell or share your documents. On Android, text is read from photos on your phone using Google ML Kit, which is built into the app. The photo and its text are not sent to Google, but Google may collect device and performance information about ML Kit's use, as described in <a href="https://developers.google.com/ml-kit/android-data-disclosure">Google's ML Kit data disclosure</a>.</p>
+  <p>The app has no advertising, analytics or tracking, and does not sell or share your documents. Text is read from photos on your phone, using Apple Vision on iPhone and the open-source Tesseract engine on Android. Neither the photos nor their text are sent anywhere for this.</p>
   <p>If you choose "Open or share" on a file, the app you pick receives an unencrypted copy.</p>
 </section>
 <section>

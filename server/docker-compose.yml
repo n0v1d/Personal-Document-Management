@@ -14,5 +14,21 @@ services:
     volumes:
       - vault-data:/data
 
+  # The app only connects over HTTPS. This gets and renews a free certificate for your domain.
+  # Start with: docker compose --profile https up -d
+  https:
+    image: caddy:2
+    profiles: [https]
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to vault:8080
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+    depends_on:
+      - vault
+
 volumes:
   vault-data:
+  caddy-data:

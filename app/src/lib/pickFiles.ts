@@ -2,7 +2,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
-import { extractTextFromImage, isSupported } from 'expo-text-extractor';
+import { recognizeText } from '../../modules/ocr';
 import { renderPdf } from '../../modules/pdf-pages';
 import type { NewFile } from '../data/backend';
 import { fromBase64 } from './base64';
@@ -47,7 +47,7 @@ async function readPdf(bytes: Uint8Array): Promise<string[]> {
     const temp = new File(Paths.cache, `ocr-${Date.now()}-${i}.jpg`);
     try {
       await temp.write(fromBase64(page));
-      found.push(...(await extractTextFromImage(temp.uri)));
+      found.push(...(await recognizeText(temp.uri)));
     } finally {
       discard(temp.uri);
     }
@@ -74,10 +74,10 @@ export async function pickFiles(source: Source): Promise<{ files: NewFile[]; tex
         name = `${name.replace(/\.\w+$/, '')}.jpg`;
         mime = 'image/jpeg';
         // OCR is a convenience; a failure must not block saving the document.
-        if (isSupported) texts.push(...(await extractTextFromImage(uri).catch(() => [])));
+        texts.push(...(await recognizeText(uri).catch(() => [])));
       }
       const bytes = await new File(uri).bytes();
-      if (mime === 'application/pdf' && isSupported) texts.push(...(await readPdf(bytes).catch(() => [])));
+      if (mime === 'application/pdf') texts.push(...(await readPdf(bytes).catch(() => [])));
       files.push({ name, mime, bytes });
     }
   } finally {

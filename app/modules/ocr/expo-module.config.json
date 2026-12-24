@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["OcrModule"] },
+  "android": { "modules": ["org.kagzat.ocr.OcrModule"] }
+}

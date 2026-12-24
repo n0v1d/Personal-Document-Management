@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'org.kagzat'
+version = '1.0.0'
+
+android {
+  namespace "org.kagzat.ocr"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
+
+dependencies {
+  // Tesseract runs entirely on the phone and has no reporting of its own.
+  implementation 'cz.adaptech.tesseract4android:tesseract4android:4.9.0'
+}

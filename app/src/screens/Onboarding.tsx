@@ -24,7 +24,7 @@ const SLIDES = [
     text: 'PIN and Face ID or fingerprint. Files on this phone are encrypted, and the app locks when you leave it.',
     chips: [{ icon: 'dialpad', label: 'PIN' }, { icon: 'fingerprint', label: 'Biometrics' }, { icon: 'lock', label: 'Encrypted' }] },
   { icon: 'server', title: 'Your own cloud',
-    text: 'Optional: to share with family, run our Docker server on your computer (docker compose up -d), then enter its address here.',
+    text: 'Optional: to share with family, run our Docker server on your computer (docker compose up -d), then enter its HTTPS address here.',
     chips: [{ icon: 'docker', label: 'Docker' }, { icon: 'account-group', label: 'Family' }, { icon: 'cloud-lock', label: 'Self-hosted' }] },
 ];
 
